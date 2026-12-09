@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>천마 대장간 - 검 강화 &amp; 다중 수익 웹게임</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 토큰 및 기본 스타일 (다크 / 라이트 대장간 테마 지원)
+       ========================================================================== */
+    :root {
+      --bg-primary: #090b10;
+      --bg-secondary: #111520;
+      --bg-card: rgba(20, 25, 38, 0.9);
+      --bg-card-elevated: rgba(30, 37, 56, 0.94);
+      --bg-surface-subtle: rgba(15, 20, 32, 0.82);
+      --border-subtle: rgba(212, 175, 55, 0.18);
+      --border-strong: rgba(212, 175, 55, 0.48);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --gold: #fbbf24;
+      --gold-dark: #b45309;
+      --cyan: #38bdf8;
+      --purple: #c084fc;
+      --crimson: #ef4444;
+      --emerald: #10b981;
+      --shadow-glow: 0 0 30px rgba(251, 191, 36, 0.14);
+      --body-bg-image:
+        radial-gradient(circle at 50% 15%, rgba(217, 119, 6, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.07), transparent 40%),
+        linear-gradient(180deg, #090b10 0%, #0d111a 60%, #07090e 100%);
+    }
+
+    body.light-theme {
+      --bg-primary: #f4efe6;
+      --bg-secondary: #ebe3d5;
+      --bg-card: rgba(255, 252, 246, 0.92);
+      --bg-card-elevated: rgba(248, 241, 228, 0.96);
+      --bg-surface-subtle: rgba(239, 231, 216, 0.85);
+      --border-subtle: rgba(146, 64, 14, 0.2);
+      --border-strong: rgba(180, 83, 9, 0.5);
+      --line-soft: rgba(15, 23, 42, 0.1);
+      --text-primary: #1e1b18;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --gold: #b45309;
+      --gold-dark: #92400e;
+      --cyan: #0284c7;
+      --purple: #7e22ce;
+      --crimson: #dc2626;
+      --emerald: #059669;
+      --shadow-glow: 0 8px 24px rgba(146, 64, 14, 0.1);
+      --body-bg-image:
+        radial-gradient(circle at 50% 12%, rgba(217, 119, 6, 0.14), transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(180, 83, 9, 0.08), transparent 42%),
+        linear-gradient(180deg, #f7f3eb 0%, #efe7d8 65%, #e6dcc8 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      background-image: var(--body-bg-image);
+      color: var(--text-primary);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       2. 애니메이션 및 시각 이펙트 키프레임
+       ========================================================================== */
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-8px, -6px, 0) rotate(-0.6deg); }
+      30% { transform: translate3d(8px, 5px, 0) rotate(0.6deg); }
+      45% { transform: translate3d(-7px, 6px, 0) rotate(-0.4deg); }
+      60% { transform: translate3d(6px, -4px, 0) rotate(0.4deg); }
+      75% { transform: translate3d(-4px, 3px, 0); }
+    }
+
+    @keyframes heavyShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      10% { transform: translate3d(-14px, -10px, 0) rotate(-1.4deg); }
+      25% { transform: translate3d(14px, 9px, 0) rotate(1.4deg); }
+      40% { transform: translate3d(-12px, 11px, 0) rotate(-1deg); }
+      55% { transform: translate3d(12px, -8px, 0) rotate(1deg); }
+      70% { transform: translate3d(-8px, -6px, 0); }
+      85% { transform: translate3d(7px, 5px, 0); }
+    }
+
+    @keyframes swordFloat {
+      0%, 100% { transform: translateY(0px) rotate(-32deg); }
+      50% { transform: translateY(-9px) rotate(-30deg); }
+    }
+
+    @keyframes hammerStrike {
+      0% { transform: translate(62px, -55px) rotate(32deg); opacity: 0; }
+      20% { transform: translate(55px, -48px) rotate(26deg); opacity: 1; }
+      52% { transform: translate(6px, 4px) rotate(-38deg); opacity: 1; }
+      75% { transform: translate(28px, -22px) rotate(-8deg); opacity: 1; }
+      100% { transform: translate(62px, -55px) rotate(32deg); opacity: 0; }
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes flashOverlay {
+      0% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1.12); }
+    }
+
+    .shake-light {
+      animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .shake-heavy {
+      animation: heavyShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* ==========================================================================
+       3. 레이아웃 구조 및 재료 인벤토리 바
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+    }
+
+    .flash-layer.active-success {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.42), rgba(56, 189, 248, 0.12), transparent 72%);
+      animation: flashOverlay 0.65s ease-out forwards;
+    }
+
+    .flash-layer.active-fail {
+      background: radial-gradient(circle, rgba(148, 163, 184, 0.25), transparent 70%);
+      animation: flashOverlay 0.45s ease-out forwards;
+    }
+
+    .flash-layer.active-destroy {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.55), rgba(127, 29, 29, 0.2), transparent 75%);
+      animation: flashOverlay 0.8s ease-out forwards;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(12px);
+      margin-bottom: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(180, 83, 9, 0.36));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .brand-title {
+      font-size: clamp(1.18rem, 2.4vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #d97706);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .resource-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-pill.gold-pill {
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--gold);
+    }
+
+    .stat-pill .label {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    /* 광석 & 분해 조각 요약 스트립 */
+    .material-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 15px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+    }
+
+    .material-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #f87171;
+    }
+
+    /* 메인 2컬럼 그리드 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       4. 검 전시 & 모루 스테이지
+       ========================================================================== */
+    .forge-stage {
+      position: relative;
+      height: 300px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(245, 158, 11, 0.16), transparent 56%),
+        linear-gradient(180deg, rgba(10, 14, 24, 0.94) 0%, rgba(19, 24, 38, 0.96) 100%);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    body.light-theme .forge-stage {
+      background:
+        radial-gradient(circle at 50% 62%, rgba(217, 119, 6, 0.18), transparent 56%),
+        linear-gradient(180deg, #292524 0%, #1c1917 100%);
+      color: #fafaf9;
+    }
+
+    .stage-badge-row {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .grade-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .risk-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .risk-safe {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .risk-drop {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .risk-destroy {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.48);
+      color: #fca5a5;
+    }
+
+    .aura-ring {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(18px);
+      opacity: 0;
+      transition: all 0.45s ease;
+    }
+
+    .aura-ring.active {
+      opacity: 0.75;
+      animation: auraPulse 2.6s ease-in-out infinite;
+    }
+
+    .sword-wrapper {
+      position: relative;
+      z-index: 4;
+      width: 220px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: swordFloat 3.4s ease-in-out infinite;
+      transition: filter 0.35s ease;
+    }
+
+    .sword-wrapper.forging {
+      animation: none;
+      transform: rotate(-32deg) scale(1.05);
+    }
+
+    .hammer-anim {
+      position: absolute;
+      top: 38px;
+      left: 52%;
+      width: 82px;
+      height: 82px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: bottom left;
+    }
+
+    .hammer-anim.striking {
+      animation: hammerStrike 0.42s ease-in-out infinite;
+    }
+
+    .anvil-base {
+      position: relative;
+      z-index: 3;
+      width: 164px;
+      height: 32px;
+      margin-top: -14px;
+      border-radius: 10px 10px 16px 16px;
+      background: linear-gradient(180deg, #475569 0%, #1e293b 55%, #0f172a 100%);
+      border-top: 2px solid #94a3b8;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .anvil-base::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: -14px;
+      right: -14px;
+      height: 10px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #334155, #64748b, #334155);
+    }
+
+    .floating-banner {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      z-index: 12;
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      pointer-events: none;
+      animation: floatUpFade 1.15s ease-out forwards;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .spark-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* 검 정보 패널 */
+    .sword-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      margin-bottom: 14px;
+    }
+
+    .sword-name-display {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .sword-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .atk-box {
+      text-align: right;
+    }
+
+    .atk-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .atk-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ef4444;
+    }
+
+    .atk-next {
+      font-size: 0.76rem;
+      color: #10b981;
+      font-weight: 700;
+    }
+
+    /* 강화 수치 */
+    .enhance-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mini-box {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      text-align: center;
+    }
+
+    .mini-box .m-label {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .mini-box .m-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .prob-bar-wrap {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    /* 부적 / 축복 선택 */
+    .charm-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .charm-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .charm-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      transition: border-color 0.2s ease;
+    }
+
+    .charm-card.selected {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+
+    .charm-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .charm-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .charm-count {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .charm-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .charm-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .mini-btn.active-toggle {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    .enhance-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      background: linear-gradient(135deg, #ea580c 0%, #d97706 48%, #b45309 100%);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.14s ease, filter 0.2s ease;
+    }
+
+    .enhance-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .enhance-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .quick-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-hunt, .btn-sell, .btn-primary-action, .btn-secondary-action {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-hunt {
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(5, 150, 105, 0.22);
+      color: var(--emerald);
+    }
+
+    body:not(.light-theme) .btn-hunt {
+      color: #a7f3d0;
+    }
+
+    .btn-hunt:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-sell {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(217, 119, 6, 0.22);
+      color: var(--gold);
+    }
+
+    body:not(.light-theme) .btn-sell {
+      color: #fde68a;
+    }
+
+    .btn-sell:hover:not(:disabled) {
+      background: rgba(217, 119, 6, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-action {
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+    }
+
+    .btn-primary-action:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-action {
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary-action:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ==========================================================================
+       5. 우측 패널: 돈벌이 수단 탭 시스템 & 로그
+       ========================================================================== */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .tab-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.28), rgba(180, 83, 9, 0.22));
+      border-color: var(--gold);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 10px rgba(251, 191, 36, 0.15);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .sub-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      margin-bottom: 10px;
+    }
+
+    .sub-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sub-box-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .sub-box-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    /* 광산 타이밍 게이지 */
+    .timing-track {
+      position: relative;
+      width: 100%;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .timing-sweetspot {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(16, 185, 129, 0.35);
+      border-left: 2px solid #10b981;
+      border-right: 2px solid #10b981;
+    }
+
+    .timing-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+      transform: translateX(-50%);
+    }
+
+    /* 보스 체력바 */
+    .hp-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      overflow: hidden;
+      margin: 8px 0 10px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #dc2626, #f97316);
+      transition: width 0.22s ease;
+    }
+
+    /* 시세 뱃지 */
+    .market-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .market-surge {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .market-normal {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
+    .market-dip {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    /* 로그 목록 */
+    .log-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--line-soft);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-item.success { border-left: 3px solid #10b981; }
+    .log-item.fail { border-left: 3px solid #f59e0b; }
+    .log-item.destroy { border-left: 3px solid #ef4444; }
+    .log-item.info { border-left: 3px solid #38bdf8; }
+
+    .log-time {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* 커스텀 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 8px; }
+    .modal-text { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="flashLayer" class="flash-layer"></div>
+
+  <div id="appRoot" class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-emblem">劍</div>
+        <div>
+          <h1 class="brand-title">천마 대장간 · 검 강화 &amp; 다중 수익</h1>
+          <p class="brand-subtitle">강화 승급 · 의뢰 납품 · 광산 채굴 · 고철 분해 · 주사위 · 보스 · 시세 거래소 · 자동 고용</p>
+        </div>
+      </div>
+
+      <div class="resource-bar">
+        <div class="stat-pill gold-pill">
+          <span class="label">보유 골드</span>
+          <span id="goldDisplay">500 G</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">토벌/보스</span>
+          <span id="huntCountDisplay">0회</span>
+        </div>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="다크/라이트 테마 전환">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">다크 테마</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-btn" type="button" title="효과음 켜기/끄기">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">소리 ON</span>
+        </button>
+        <button id="resetSaveBtn" class="icon-btn danger" type="button" title="진행 데이터 초기화">
+          <span>초기화</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 공통 자원/재료 현황 바 -->
+    <section class="material-strip" aria-label="보유 광석 및 분해 재료">
+      <div class="material-pills">
+        <span class="mat-chip">⛏️ 철광석 <strong id="ironOreCount">0</strong></span>
+        <span class="mat-chip">🔮 마력석 <strong id="manaStoneCount">0</strong></span>
+        <span class="mat-chip">🌟 축복원석 <strong id="blessingOreCount">0</strong></span>
+        <span class="mat-chip">🔩 강철조각 <strong id="steelShardCount">0</strong></span>
+        <span class="mat-chip">✨ 마력파편 <strong id="manaShardCount">0</strong></span>
+      </div>
+      <span id="autoIncomeHint" style="color:var(--text-secondary); font-size:0.78rem;">
+        고용 수익: 초당 0 G
+      </span>
+    </section>
+
+    <!-- 메인 2단 그리드 -->
+    <main class="main-grid">
+      <!-- 좌측: 대장간 강화 & 사냥/판매 -->
+      <section class="card" aria-label="검 강화 스테이지">
+        <div class="card-header">
+          <div class="card-title"><span>🔥 대장간 모루</span></div>
+          <span style="font-size:0.78rem; color:var(--text-secondary);">최고 경지: +20 천마신검</span>
+        </div>
+
+        <div id="forgeStage" class="forge-stage">
+          <div class="stage-badge-row">
+            <span id="levelBadge" class="grade-chip">+0 강화 · 목검</span>
+            <span id="riskBadge" class="risk-chip risk-safe">실패 시 유지</span>
+          </div>
+
+          <div id="auraRing" class="aura-ring"></div>
+
+          <svg id="hammerAnim" class="hammer-anim" viewBox="0 0 100 100" fill="none">
+            <rect x="44" y="34" width="12" height="56" rx="4" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M18 18 H82 L88 26 L82 36 H18 L12 26 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+            <rect x="38" y="16" width="24" height="22" rx="3" fill="#64748b"/>
+          </svg>
+
+          <div id="swordWrapper" class="sword-wrapper">
+            <svg id="swordSvg" viewBox="0 0 220 220" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bladeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#78350f" />
+                  <stop offset="50%" stop-color="#92400e" />
+                  <stop offset="100%" stop-color="#b45309" />
+                </linearGradient>
+                <linearGradient id="hiltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#78350f" />
+                  <stop offset="100%" stop-color="#451a03" />
+                </linearGradient>
+                <filter id="bladeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <g id="svgAuraGroup" opacity="0">
+                <path d="M110 18 L126 74 L110 62 L94 74 Z" fill="#38bdf8" opacity="0.45"/>
+                <path d="M158 56 L128 84 L126 68 Z" fill="#38bdf8" opacity="0.3"/>
+                <path d="M62 56 L92 84 L94 68 Z" fill="#38bdf8" opacity="0.3"/>
+              </g>
+
+              <g id="svgBladeGroup" filter="url(#bladeGlow)">
+                <polygon id="bladeMain" points="110,16 122,136 98,136" fill="url(#bladeGrad)" stroke="#e2e8f0" stroke-width="1.6"/>
+                <line id="bladeFuller" x1="110" y1="34" x2="110" y2="132" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                <path id="bladePattern" d="M110 46 L116 84 L110 122 L104 84 Z" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0"/>
+              </g>
+
+              <g id="svgGuardGroup">
+                <path id="guardShape" d="M74 136 Q110 128 146 136 L140 147 Q110 141 80 147 Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.6"/>
+                <circle id="guardGem" cx="110" cy="140" r="5.5" fill="#78716c" stroke="#fef08a" stroke-width="1.3"/>
+              </g>
+
+              <g id="svgHiltGroup">
+                <rect x="104" y="147" width="12" height="34" rx="3" fill="url(#hiltGrad)" stroke="#d97706" stroke-width="1.2"/>
+                <line x1="104" y1="156" x2="116" y2="156" stroke="#fbbf24" stroke-width="1.3" opacity="0.7"/>
+                <line x1="104" y1="165" x2="116" y2="165" stroke="#fbbf24" stroke-width="1.3" opacity="0.7"/>
+                <line x1="104" y1="174" x2="116" y2="174" stroke="#fbbf24" stroke-width="1.3" opacity="0.7"/>
+                <circle id="pommelCircle" cx="110" cy="187" r="7" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="anvil-base"></div>
+          <canvas id="sparkCanvas" class="spark-canvas"></canvas>
+        </div>
+
+        <div class="sword-meta">
+          <div>
+            <div id="swordNameDisplay" class="sword-name-display">+0 녹슨 나무검</div>
+            <div id="swordDescDisplay" class="sword-desc">대장간 구석에서 주워온 훈련용 나무검입니다.</div>
+          </div>
+          <div class="atk-box">
+            <div class="atk-label">공격력</div>
+            <div id="atkDisplay" class="atk-value">12</div>
+            <div id="nextAtkDisplay" class="atk-next">성공 시 +10 (22)</div>
+          </div>
+        </div>
+
+        <div class="enhance-stats">
+          <div class="mini-box">
+            <div class="m-label">성공 확률</div>
+            <div id="probDisplay" class="m-val" style="color:#10b981;">95%</div>
+          </div>
+          <div class="mini-box">
+            <div class="m-label">강화 비용</div>
+            <div id="costDisplay" class="m-val" style="color:var(--gold);">100 G</div>
+          </div>
+          <div class="mini-box">
+            <div class="m-label">실패 패널티</div>
+            <div id="penaltyDisplay" class="m-val" style="color:#10b981;">유지</div>
+          </div>
+        </div>
+
+        <div class="prob-bar-wrap">
+          <div id="probBarFill" class="prob-bar-fill" style="width: 95%;"></div>
+        </div>
+
+        <div class="charm-section">
+          <div id="luckyCharmCard" class="charm-card">
+            <div class="charm-top">
+              <span class="charm-name">🍀 행운의 부적</span>
+              <span id="luckyCharmCount" class="charm-count">1개</span>
+            </div>
+            <p class="charm-desc">성공 확률 +12%p 보정 (1회 소모)</p>
+            <div class="charm-actions">
+              <button id="buyLuckyCharmBtn" class="mini-btn" type="button">구매 (250G)</button>
+              <button id="useLuckyCharmBtn" class="mini-btn" type="button">장착하기</button>
+            </div>
+          </div>
+
+          <div id="blessingPowderCard" class="charm-card">
+            <div class="charm-top">
+              <span class="charm-name">✨ 축복의 가루</span>
+              <span id="blessingPowderCount" class="charm-count">0개</span>
+            </div>
+            <p class="charm-desc">실패 시 하락/파괴 방어 (1회 소모)</p>
+            <div class="charm-actions">
+              <button id="buyBlessingBtn" class="mini-btn" type="button">구매 (450G)</button>
+              <button id="useBlessingBtn" class="mini-btn" type="button">장착하기</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="enhanceBtn" class="enhance-btn" type="button">
+          🔨 검 강화 시도 (100 G)
+        </button>
+
+        <div class="quick-sub-row">
+          <button id="huntBtn" class="btn-hunt" type="button">🗡️ 사냥 (+65 G)</button>
+          <button id="sellBtn" class="btn-sell" type="button">💰 검 판매 (+47 G)</button>
+        </div>
+      </section>
+
+      <!-- 우측: 다중 돈벌이 탭 패널 & 대장간 기록 -->
+      <div class="right-stack">
+        <section class="card" aria-label="돈벌이 활동">
+          <div class="card-header">
+            <div class="card-title"><span>💼 돈벌이 &amp; 대장간 활동</span></div>
+            <span style="font-size:0.76rem; color:var(--text-secondary);">6가지 수익 수단</span>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="commissions" type="button">📜 의뢰 납품</button>
+            <button class="tab-btn" data-tab="mining" type="button">⛏️ 광산·분해</button>
+            <button class="tab-btn" data-tab="market" type="button">📈 시세 거래소</button>
+            <button class="tab-btn" data-tab="dice" type="button">🎲 운명의 주사위</button>
+            <button class="tab-btn" data-tab="boss" type="button">🐉 보스 토벌</button>
+            <button class="tab-btn" data-tab="hire" type="button">🧑‍🔧 조수 고용</button>
+          </div>
+
+          <!-- 1. 대장간 의뢰(납품 퀘스트) -->
+          <div id="panel-commissions" class="tab-panel active">
+            <p class="sub-box-desc">
+              현재 검이 의뢰 조건을 만족하면 납품할 수 있습니다. 납품 시 <strong>보상 골드 + 부적/가루</strong>를 받고 검은 <strong>+0 녹슨 나무검</strong>으로 정산됩니다.
+            </p>
+            <div id="commissionList"></div>
+          </div>
+
+          <!-- 2. 광산 채굴(타이밍 미니게임) + 고철 분해/제작 -->
+          <div id="panel-mining" class="tab-panel">
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">⛏️ 심층 광맥 타이밍 채굴</span>
+                <span id="miningZoneLabel" style="font-size:0.75rem; color:var(--gold); font-weight:700;">초록 구간 정확도 보너스!</span>
+              </div>
+              <p class="sub-box-desc">커서가 초록 구간에 있을 때 채굴 버튼을 누르면 희귀 광석과 추가 수확량을 얻습니다.</p>
+              <div class="timing-track">
+                <div id="mineSweetspot" class="timing-sweetspot" style="left: 36%; width: 28%;"></div>
+                <div id="mineCursor" class="timing-cursor" style="left: 0%;"></div>
+              </div>
+              <button id="mineStrikeBtn" class="btn-primary-action" style="width:100%;" type="button">
+                ⛏️ 곡괭이 타격 채굴!
+              </button>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">🔩 현재 검 분해 &amp; 재료 추출</span>
+                <span id="salvagePreview" style="font-size:0.78rem; color:var(--cyan); font-weight:700;">강철조각 +2</span>
+              </div>
+              <p class="sub-box-desc">현재 검을 분해해 강철조각·마력파편을 추출합니다. (분해 시 +0 검으로 초기화)</p>
+              <div class="quick-sub-row">
+                <button id="salvageBtn" class="btn-secondary-action" type="button">🔩 검 분해하기</button>
+                <button id="craftCharmBtn" class="btn-secondary-action" type="button">🍀 조각으로 부적 제작 (조각 6)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 변동 시세 거래소 -->
+          <div id="panel-market" class="tab-panel">
+            <div class="sub-box-header" style="margin-bottom:8px;">
+              <span class="sub-box-title">📈 대장간 광물·조각 시세</span>
+              <button id="refreshMarketBtn" class="icon-btn" type="button" style="padding:4px 10px; font-size:0.74rem;">
+                시세 갱신 (50G)
+              </button>
+            </div>
+            <p class="sub-box-desc">약 18초마다 시세가 자동 변동합니다. 급등 시 판매해 차익을 노려보세요!</p>
+            <div id="marketRows"></div>
+          </div>
+
+          <!-- 4. 운명의 주사위 / 배수 챌린지 + 구제 지원금 -->
+          <div id="panel-dice" class="tab-panel">
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">🎲 운명의 배수 챌린지</span>
+                <span id="diceResultBadge" style="font-size:0.78rem; color:var(--gold); font-weight:700;">대기 중</span>
+              </div>
+              <p class="sub-box-desc">판돈을 정하고 배수에 도전하세요. (2배: 46% / 3배: 30% / 5배: 17%)</p>
+              <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <button class="mini-btn wager-btn active-toggle" data-wager="100" type="button">100G</button>
+                <button class="mini-btn wager-btn" data-wager="300" type="button">300G</button>
+                <button class="mini-btn wager-btn" data-wager="800" type="button">800G</button>
+                <button class="mini-btn wager-btn" data-wager="all" type="button">전액</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                <button class="btn-secondary-action dice-roll-btn" data-mult="2" type="button">2배 (46%)</button>
+                <button class="btn-secondary-action dice-roll-btn" data-mult="3" type="button">3배 (30%)</button>
+                <button class="btn-primary-action dice-roll-btn" data-mult="5" type="button">5배 (17%)</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">🛟 대장간 구제 지원금</span>
+                <span id="aidStatusText" style="font-size:0.76rem; color:var(--emerald); font-weight:700;">수령 가능</span>
+              </div>
+              <p class="sub-box-desc">골드가 250G 미만일 때 쿨타임(60초)마다 350G 지원금을 받을 수 있습니다.</p>
+              <button id="claimAidBtn" class="btn-hunt" style="width:100%;" type="button">🛟 구제 지원금 받기 (+350 G)</button>
+            </div>
+          </div>
+
+          <!-- 5. 현상수배 보스 토벌전 -->
+          <div id="panel-boss" class="tab-panel">
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span id="bossNameDisplay" class="sub-box-title">🐉 현상수배 #1 · 철갑 산적왕</span>
+                <span id="bossRewardDisplay" style="font-size:0.78rem; color:var(--gold); font-weight:700;">보상: 450 G</span>
+              </div>
+              <div class="hp-track">
+                <div id="bossHpFill" class="hp-fill" style="width:100%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                <span id="bossHpText">HP 600 / 600</span>
+                <span id="bossCounterHint">회격 타이밍: <strong style="color:#10b981;">활성화!</strong></span>
+              </div>
+              <div class="quick-sub-row">
+                <button id="bossAttackBtn" class="btn-primary-action" type="button">⚔️ 검격 공격</button>
+                <button id="bossCounterBtn" class="btn-hunt" type="button">⚡ 타이밍 회격 (2.2배)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. 수련생·조수 자동 고용 -->
+          <div id="panel-hire" class="tab-panel">
+            <p class="sub-box-desc">조수를 고용하면 2초마다 골드와 광석을 자동으로 벌어옵니다.</p>
+            <div id="hireList"></div>
+          </div>
+        </section>
+
+        <!-- 대장간 기록 로그 -->
+        <section class="card" aria-label="강화 및 수익 기록">
+          <div class="card-header">
+            <div class="card-title"><span>📜 대장간 기록</span></div>
+            <button id="clearLogBtn" class="icon-btn" type="button" style="padding:4px 10px; font-size:0.74rem;">기록 비우기</button>
+          </div>
+          <div id="logList" class="log-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 커스텀 확인 모달 -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">확인</h3>
+      <p id="modalText" class="modal-text">진행하시겠습니까?</p>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="icon-btn" type="button">취소</button>
+        <button id="modalConfirmBtn" class="icon-btn danger" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 데이터 테이블 및 상수 (새 저장 키로 기존 데이터와 분리)
+       ========================================================================== */
+    const SWORD_TIERS = [
+      { level: 0,  name: "녹슨 나무검",   title: "목검",     color: "#a8a29e", aura: "transparent",               atk: 12,   desc: "대장간 구석에서 주워온 훈련용 나무검입니다." },
+      { level: 1,  name: "낡은 철검",     title: "하급",     color: "#cbd5e1", aura: "rgba(148,163,184,0.25)",  atk: 22,   desc: "날이 약간 무디지만 기본적인 철의 무게가 느껴집니다." },
+      { level: 2,  name: "단련된 철검",   title: "하급",     color: "#e2e8f0", aura: "rgba(203,213,225,0.3)",   atk: 36,   desc: "불순물을 털어내어 베기 성능이 안정된 철검입니다." },
+      { level: 3,  name: "단단한 강철검", title: "중급",     color: "#7dd3fc", aura: "rgba(56,189,248,0.32)",   atk: 55,   desc: "단단한 강철로 벼려내어 묵직한 타격감을 줍니다." },
+      { level: 4,  name: "협객의 장검",   title: "중급",     color: "#38bdf8", aura: "rgba(56,189,248,0.38)",   atk: 80,   desc: "강호를 유랑하는 협객들이 즐겨 차는 균형 잡힌 검입니다." },
+      { level: 5,  name: "장인의 검",     title: "숙련",     color: "#34d399", aura: "rgba(16,185,129,0.42)",   atk: 115,  desc: "노련한 장인의 손길이 깃들어 칼날에 은은한 광택이 돕니다." },
+      { level: 6,  name: "비취검",       title: "숙련",     color: "#2dd4bf", aura: "rgba(45,212,191,0.45)",   atk: 160,  desc: "옥빛 기운이 감돌며 휘두를 때마다 서늘한 바람이 인다." },
+      { level: 7,  name: "푸른빛 검",     title: "영물",     color: "#60a5fa", aura: "rgba(96,165,250,0.52)",   atk: 220,  desc: "푸른 검기가 칼끝에 맺혀 단단한 갑옷도 가릅니다." },
+      { level: 8,  name: "청룡의 검",     title: "영물",     color: "#3b82f6", aura: "rgba(59,130,246,0.58)",   atk: 300,  desc: "푸른 용의 숨결이 서린 듯한 기품 있는 검신입니다." },
+      { level: 9,  name: "혈풍검",       title: "절기",     color: "#f472b6", aura: "rgba(244,114,182,0.58)",  atk: 405,  desc: "붉은 잔상을 남기며 빠르고 날카롭게 궤적을 그립니다." },
+      { level: 10, name: "마력의 검",     title: "마도",     color: "#c084fc", aura: "rgba(192,132,252,0.65)",  atk: 540,  desc: "심연의 마력이 응축되어 보랏빛 기운이 일렁입니다." },
+      { level: 11, name: "자미성검",     title: "마도",     color: "#a855f7", aura: "rgba(168,85,247,0.68)",   atk: 710,  desc: "자미원의 별빛을 머금은 듯 신비로운 광채를 뿜습니다." },
+      { level: 12, name: "폭풍의 검",     title: "천기",     color: "#22d3ee", aura: "rgba(34,211,238,0.72)",   atk: 930,  desc: "검기를 휘두르면 회오리바람이 몰아치는 위력입니다." },
+      { level: 13, name: "천둥의 검",     title: "천기",     color: "#facc15", aura: "rgba(250,204,21,0.75)",   atk: 1210, desc: "하늘의 뇌전 기운이 깃들어 타격 시 벼락이 치는 듯합니다." },
+      { level: 14, name: "광휘의 검",     title: "성역",     color: "#fef08a", aura: "rgba(254,240,138,0.78)",  atk: 1560, desc: "어둠을 몰아내는 눈부신 황금빛 광휘가 감돕니다." },
+      { level: 15, name: "신성한 검",     title: "성역",     color: "#fde047", aura: "rgba(253,224,71,0.82)",   atk: 2000, desc: "성스러운 기운이 충만하여 악귀를 물리치는 신검입니다." },
+      { level: 16, name: "태양의 검",     title: "초월",     color: "#fb923c", aura: "rgba(251,146,60,0.82)",   atk: 2550, desc: "작열하는 태양의 열기를 품어 주변 공기마저 일렁입니다." },
+      { level: 17, name: "파멸의 검",     title: "초월",     color: "#f87171", aura: "rgba(248,113,113,0.85)",  atk: 3250, desc: "한 번의 일격으로 산맥을 가를 듯한 파괴적 기세입니다." },
+      { level: 18, name: "용의 검",       title: "신화",     color: "#ef4444", aura: "rgba(239,68,68,0.88)",    atk: 4150, desc: "천지를 뒤흔드는 고대 용의 영혼이 깃든 전설의 검입니다." },
+      { level: 19, name: "무극신검",     title: "신화",     color: "#e879f9", aura: "rgba(232,121,249,0.9)",   atk: 5300, desc: "음양과 무극의 이치가 조화를 이룬 극한의 검입니다." },
+      { level: 20, name: "천마신검",     title: "천마",     color: "#fbbf24", aura: "rgba(251,191,36,0.95)",   atk: 6800, desc: "천마 대장간의 정수가 담긴 궁극의 신검! 천하무적의 경지입니다." }
+    ];
+
+    const MAX_LEVEL = 20;
+    const STORAGE_KEY = "cheonma_sword_forge_multi_v2";
+    const HUNT_COOLDOWN_MS = 1500;
+    const AID_COOLDOWN_MS = 60000;
+    const LUCKY_CHARM_COST = 250;
+    const BLESSING_POWDER_COST = 450;
+
+    const MARKET_ITEMS = [
+      { key: "ironOre",     label: "⛏️ 철광석",   basePrice: 55 },
+      { key: "manaStone",   label: "🔮 마력석",   basePrice: 120 },
+      { key: "blessingOre", label: "🌟 축복원석", basePrice: 240 },
+      { key: "steelShard",  label: "🔩 강철조각", basePrice: 45 },
+      { key: "manaShard",   label: "✨ 마력파편", basePrice: 95 }
+    ];
+
+    const HIRE_ROLES = [
+      { id: "apprentice", name: "견습 대장장이", baseCost: 350, goldPerTick: 18, orePerTick: 0, desc: "2초마다 18G를 벌어옵니다." },
+      { id: "miner",      name: "숙련 광부",     baseCost: 600, goldPerTick: 10, orePerTick: 1, desc: "2초마다 10G + 철광석 1개를 채굴합니다." },
+      { id: "hunter",     name: "현상금 사냥꾼", baseCost: 1100, goldPerTick: 48, orePerTick: 0, desc: "2초마다 48G의 현상금을 수급합니다." }
+    ];
+
+    function getSwordInfo(level) {
+      return SWORD_TIERS[Math.max(0, Math.min(MAX_LEVEL, level))];
+    }
+
+    function getEnhanceCost(level) {
+      return Math.round(100 * Math.pow(1.36, level) + level * 45);
+    }
+
+    function getBaseSuccessRate(level) {
+      const rateTable = [95, 90, 84, 78, 72, 65, 58, 50, 43, 36, 30, 25, 21, 17, 14, 11, 8.5, 6.5, 5, 3.5];
+      return rateTable[level] ?? 3;
+    }
+
+    function getPenaltyType(level) {
+      if (level < 5) return "keep";
+      if (level < 10) return "drop";
+      return "destroy";
+    }
+
+    function getSellPrice(level) {
+      const info = getSwordInfo(level);
+      return Math.round(35 + info.atk * 1.45 + level * level * 18);
+    }
+
+    function getHuntReward(level) {
+      const info = getSwordInfo(level);
+      return Math.round(60 + info.atk * 0.42 + level * 15);
+    }
+
+    function getSalvageYield(level) {
+      const steel = 2 + level * 2;
+      const mana = level >= 3 ? Math.floor((level - 1) * 1.5) : 0;
+      return { steel, mana };
+    }
+
+    function getBossSpec(bossIndex) {
+      const names = ["철갑 산적왕", "혈령 마도사", "천산 설요괴", "흑룡의 화신"];
+      const name = names[bossIndex % names.length] + (bossIndex >= 4 ? ` ${Math.floor(bossIndex / 4) + 1}성` : "");
+      const maxHp = Math.round(650 * Math.pow(1.55, bossIndex));
+      const rewardGold = Math.round(450 * Math.pow(1.5, bossIndex));
+      return { name, maxHp, rewardGold };
+    }
+
+    function generateCommission(slotIndex, currentLevel) {
+      const reqLevel = Math.min(15, Math.max(2, currentLevel + slotIndex + 1));
+      const rewardGold = Math.round(260 * Math.pow(1.38, reqLevel));
+      const bonusCharm = reqLevel >= 6 ? 1 : 0;
+      const bonusPowder = reqLevel >= 9 ? 1 : 0;
+      return {
+        id: `${Date.now()}-${slotIndex}-${Math.random().toString(36).slice(2, 6)}`,
+        reqLevel,
+        rewardGold,
+        bonusCharm,
+        bonusPowder
+      };
+    }
+
+    function rollMarketPrices() {
+      const prices = {};
+      for (const item of MARKET_ITEMS) {
+        const r = Math.random();
+        let mult = 1;
+        let stateTag = "normal";
+        if (r < 0.25) {
+          mult = 1.45 + Math.random() * 0.35; // 급등 1.45~1.8x
+          stateTag = "surge";
+        } else if (r > 0.78) {
+          mult = 0.65 + Math.random() * 0.15; // 하락 0.65~0.8x
+          stateTag = "dip";
+        } else {
+          mult = 0.9 + Math.random() * 0.25;  // 평온 0.9~1.15x
+          stateTag = "normal";
+        }
+        prices[item.key] = {
+          price: Math.max(10, Math.round(item.basePrice * mult)),
+          stateTag
+        };
+      }
+      return prices;
+    }
+
+    /* ==========================================================================
+       2. 게임 상태 및 저장/복원
+       ========================================================================== */
+    function getNowTimeStr() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    function createDefaultState() {
+      return {
+        gold: 500,
+        level: 0,
+        luckyCharms: 1,
+        blessingPowders: 0,
+        useLuckyCharm: false,
+        useBlessingPowder: false,
+        huntCount: 0,
+        soundEnabled: true,
+        lightTheme: false,
+        activeTab: "commissions",
+        materials: {
+          ironOre: 2,
+          manaStone: 0,
+          blessingOre: 0,
+          steelShard: 0,
+          manaShard: 0
+        },
+        market: rollMarketPrices(),
+        commissions: [
+          generateCommission(0, 0),
+          generateCommission(1, 0),
+          generateCommission(2, 0)
+        ],
+        wagerMode: "100",
+        lastAidAt: 0,
+        bossIndex: 0,
+        bossHp: 650,
+        hired: {
+          apprentice: 0,
+          miner: 0,
+          hunter: 0
+        },
+        logs: [
+          { type: "info", text: "천마 대장간(다중 수익 확장판)에 입장했습니다. 초기 500G 지급!", time: getNowTimeStr() }
+        ]
+      };
+    }
+
+    let state = createDefaultState();
+    let isForging = false;
+    let huntCooldownUntil = 0;
+    let pendingModalAction = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        state = {
+          ...def,
+          ...parsed,
+          gold: Math.max(0, Math.floor(parsed.gold ?? def.gold)),
+          level: Math.max(0, Math.min(MAX_LEVEL, Math.floor(parsed.level ?? 0))),
+          luckyCharms: Math.max(0, Math.floor(parsed.luckyCharms ?? 0)),
+          blessingPowders: Math.max(0, Math.floor(parsed.blessingPowders ?? 0)),
+          huntCount: Math.max(0, Math.floor(parsed.huntCount ?? 0)),
+          materials: { ...def.materials, ...(parsed.materials || {}) },
+          market: parsed.market || def.market,
+          commissions: Array.isArray(parsed.commissions) && parsed.commissions.length === 3
+            ? parsed.commissions
+            : def.commissions,
+          hired: { ...def.hired, ...(parsed.hired || {}) },
+          logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 45) : def.logs
+        };
+        const spec = getBossSpec(state.bossIndex);
+        if (!state.bossHp || state.bossHp > spec.maxHp) {
+          state.bossHp = spec.maxHp;
+        }
+      } catch (err) {
+        console.warn("저장 데이터 복원 실패:", err);
+        state = createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("저장 실패:", err);
+      }
+    }
+
+    function addLog(type, text) {
+      state.logs.unshift({ type, text, time: getNowTimeStr() });
+      if (state.logs.length > 45) state.logs.length = 45;
+    }
+
+    /* ==========================================================================
+       3. Web Audio API 효과음 & 캔버스 파티클
+       ========================================================================== */
+    const soundEngine = (() => {
+      let ctx = null;
+      function ensureCtx() {
+        if (!state.soundEnabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freqStart, freqEnd, duration, type = "sine", vol = 0.16, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        const start = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, start);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+        }
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      return {
+        playHammerHit: () => tone(340, 115, 0.11, "triangle", 0.2),
+        playSuccess: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.28, "sine", 0.16, i * 0.07));
+        },
+        playFail: () => tone(240, 140, 0.28, "sawtooth", 0.13),
+        playDestroy: () => tone(165, 42, 0.52, "sawtooth", 0.24),
+        playCoin: () => {
+          tone(987.77, 987.77, 0.08, "sine", 0.13, 0);
+          tone(1318.51, 1318.51, 0.16, "sine", 0.13, 0.06);
+        }
+      };
+    })();
+
+    const sparkCanvas = document.getElementById("sparkCanvas");
+    const sparkCtx = sparkCanvas.getContext("2d");
+    let particles = [];
+    let sparkAnimId = null;
+
+    function resizeSparkCanvas() {
+      const rect = sparkCanvas.parentElement.getBoundingClientRect();
+      sparkCanvas.width = Math.max(1, Math.floor(rect.width));
+      sparkCanvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    function spawnSparks(x, y, count, color = "#fbbf24", speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (1.5 + Math.random() * 5.0) * speedScale;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 1.8 + Math.random() * 3.0,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.024,
+          color
+        });
+      }
+      if (!sparkAnimId) updateSparks();
+    }
+
+    function updateSparks() {
+      sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+      const next = [];
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.alpha -= p.decay;
+        if (p.alpha > 0) {
+          sparkCtx.globalAlpha = Math.max(0, p.alpha);
+          sparkCtx.fillStyle = p.color;
+          sparkCtx.beginPath();
+          sparkCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sparkCtx.fill();
+          next.push(p);
+        }
+      }
+      particles = next;
+      sparkCtx.globalAlpha = 1;
+      sparkAnimId = particles.length > 0 ? requestAnimationFrame(updateSparks) : null;
+    }
+
+    /* ==========================================================================
+       4. DOM 참조 및 렌더링
+       ========================================================================== */
+    const dom = {
+      appRoot: document.getElementById("appRoot"),
+      flashLayer: document.getElementById("flashLayer"),
+      goldDisplay: document.getElementById("goldDisplay"),
+      huntCountDisplay: document.getElementById("huntCountDisplay"),
+      themeToggleBtn: document.getElementById("themeToggleBtn"),
+      themeIcon: document.getElementById("themeIcon"),
+      themeLabel: document.getElementById("themeLabel"),
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      soundIcon: document.getElementById("soundIcon"),
+      soundLabel: document.getElementById("soundLabel"),
+      resetSaveBtn: document.getElementById("resetSaveBtn"),
+      ironOreCount: document.getElementById("ironOreCount"),
+      manaStoneCount: document.getElementById("manaStoneCount"),
+      blessingOreCount: document.getElementById("blessingOreCount"),
+      steelShardCount: document.getElementById("steelShardCount"),
+      manaShardCount: document.getElementById("manaShardCount"),
+      autoIncomeHint: document.getElementById("autoIncomeHint"),
+      forgeStage: document.getElementById("forgeStage"),
+      levelBadge: document.getElementById("levelBadge"),
+      riskBadge: document.getElementById("riskBadge"),
+      auraRing: document.getElementById("auraRing"),
+      hammerAnim: document.getElementById("hammerAnim"),
+      swordWrapper: document.getElementById("swordWrapper"),
+      swordNameDisplay: document.getElementById("swordNameDisplay"),
+      swordDescDisplay: document.getElementById("swordDescDisplay"),
+      atkDisplay: document.getElementById("atkDisplay"),
+      nextAtkDisplay: document.getElementById("nextAtkDisplay"),
+      probDisplay: document.getElementById("probDisplay"),
+      costDisplay: document.getElementById("costDisplay"),
+      penaltyDisplay: document.getElementById("penaltyDisplay"),
+      probBarFill: document.getElementById("probBarFill"),
+      luckyCharmCard: document.getElementById("luckyCharmCard"),
+      luckyCharmCount: document.getElementById("luckyCharmCount"),
+      buyLuckyCharmBtn: document.getElementById("buyLuckyCharmBtn"),
+      useLuckyCharmBtn: document.getElementById("useLuckyCharmBtn"),
+      blessingPowderCard: document.getElementById("blessingPowderCard"),
+      blessingPowderCount: document.getElementById("blessingPowderCount"),
+      buyBlessingBtn: document.getElementById("buyBlessingBtn"),
+      useBlessingBtn: document.getElementById("useBlessingBtn"),
+      enhanceBtn: document.getElementById("enhanceBtn"),
+      huntBtn: document.getElementById("huntBtn"),
+      sellBtn: document.getElementById("sellBtn"),
+      commissionList: document.getElementById("commissionList"),
+      mineSweetspot: document.getElementById("mineSweetspot"),
+      mineCursor: document.getElementById("mineCursor"),
+      mineStrikeBtn: document.getElementById("mineStrikeBtn"),
+      salvagePreview: document.getElementById("salvagePreview"),
+      salvageBtn: document.getElementById("salvageBtn"),
+      craftCharmBtn: document.getElementById("craftCharmBtn"),
+      refreshMarketBtn: document.getElementById("refreshMarketBtn"),
+      marketRows: document.getElementById("marketRows"),
+      diceResultBadge: document.getElementById("diceResultBadge"),
+      claimAidBtn: document.getElementById("claimAidBtn"),
+      aidStatusText: document.getElementById("aidStatusText"),
+      bossNameDisplay: document.getElementById("bossNameDisplay"),
+      bossRewardDisplay: document.getElementById("bossRewardDisplay"),
+      bossHpFill: document.getElementById("bossHpFill"),
+      bossHpText: document.getElementById("bossHpText"),
+      bossCounterHint: document.getElementById("bossCounterHint"),
+      bossAttackBtn: document.getElementById("bossAttackBtn"),
+      bossCounterBtn: document.getElementById("bossCounterBtn"),
+      hireList: document.getElementById("hireList"),
+      logList: document.getElementById("logList"),
+      clearLogBtn: document.getElementById("clearLogBtn"),
+      confirmModal: document.getElementById("confirmModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalText: document.getElementById("modalText"),
+      modalCancelBtn: document.getElementById("modalCancelBtn"),
+      modalConfirmBtn: document.getElementById("modalConfirmBtn"),
+      svgAuraGroup: document.getElementById("svgAuraGroup"),
+      bladeMain: document.getElementById("bladeMain"),
+      bladePattern: document.getElementById("bladePattern"),
+      guardGem: document.getElementById("guardGem")
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showFloatingBanner(text, color = "#fef08a", bg = "rgba(15, 23, 42, 0.92)") {
+      const el = document.createElement("div");
+      el.className = "floating-banner";
+      el.textContent = text;
+      el.style.color = color;
+      el.style.background = bg;
+      el.style.border = `1px solid ${color}`;
+      dom.forgeStage.appendChild(el);
+      setTimeout(() => el.remove(), 1180);
+    }
+
+    function triggerFlash(typeClass) {
+      dom.flashLayer.className = "flash-layer";
+      void dom.flashLayer.offsetWidth;
+      dom.flashLayer.classList.add(typeClass);
+    }
+
+    function triggerShake(heavy = false) {
+      const cls = heavy ? "shake-heavy" : "shake-light";
+      dom.appRoot.classList.remove("shake-light", "shake-heavy");
+      void dom.appRoot.offsetWidth;
+      dom.appRoot.classList.add(cls);
+      setTimeout(() => dom.appRoot.classList.remove("shake-light", "shake-heavy"), heavy ? 680 : 480);
+    }
+
+    function updateSwordVisual(level, info) {
+      const stops = document.querySelectorAll("#bladeGrad stop");
+      if (stops.length >= 3) {
+        if (level === 0) {
+          stops[0].setAttribute("stop-color", "#78350f");
+          stops[1].setAttribute("stop-color", "#92400e");
+          stops[2].setAttribute("stop-color", "#b45309");
+        } else {
+          stops[0].setAttribute("stop-color", info.color);
+          stops[1].setAttribute("stop-color", "#e2e8f0");
+          stops[2].setAttribute("stop-color", "#ffffff");
+        }
+      }
+      const halfWidth = Math.min(18, 12 + Math.floor(level / 3));
+      const tipY = Math.max(10, 18 - Math.floor(level / 5) * 2);
+      dom.bladeMain.setAttribute("points", `110,${tipY} ${110 + halfWidth},136 ${110 - halfWidth},136`);
+      dom.bladePattern.setAttribute("opacity", level >= 3 ? Math.min(0.95, 0.25 + level * 0.04).toFixed(2) : "0");
+      dom.bladePattern.setAttribute("stroke", level >= 10 ? "#fef08a" : info.color);
+
+      const gemColors = ["#78716c", "#38bdf8", "#34d399", "#c084fc", "#facc15", "#ef4444"];
+      const gemIdx = level === 0 ? 0 : Math.min(gemColors.length - 1, Math.floor((level - 1) / 4) + 1);
+      dom.guardGem.setAttribute("fill", gemColors[gemIdx]);
+      dom.guardGem.setAttribute("r", level >= 10 ? "7" : "5.5");
+
+      if (level >= 7) {
+        dom.svgAuraGroup.setAttribute("opacity", Math.min(1, 0.35 + (level - 7) * 0.05).toFixed(2));
+        dom.svgAuraGroup.querySelectorAll("path").forEach((p) => p.setAttribute("fill", info.color));
+        dom.auraRing.style.background = `radial-gradient(circle, ${info.aura}, transparent 70%)`;
+        dom.auraRing.classList.add("active");
+      } else {
+        dom.svgAuraGroup.setAttribute("opacity", "0");
+        dom.auraRing.classList.remove("active");
+      }
+
+      dom.swordWrapper.style.filter = level >= 5 ? `drop-shadow(0 0 ${Math.min(22, 6 + level)}px ${info.aura})` : "none";
+    }
+
+    function getEffectiveSuccessRate() {
+      const base = getBaseSuccessRate(state.level);
+      const bonus = (state.useLuckyCharm && state.luckyCharms > 0) ? 12 : 0;
+      return Math.min(99.5, Number((base + bonus).toFixed(1)));
+    }
+
+    function getAutoGoldPerSec() {
+      let perTick = 0;
+      for (const r of HIRE_ROLES) {
+        perTick += (state.hired[r.id] || 0) * r.goldPerTick;
+      }
+      return Number((perTick / 2).toFixed(1));
+    }
+
+    function renderCommissions() {
+      dom.commissionList.innerHTML = state.commissions.map((c, idx) => {
+        const met = state.level >= c.reqLevel;
+        const targetInfo = getSwordInfo(c.reqLevel);
+        const bonusTxt = [
+          c.bonusCharm ? `부적 +${c.bonusCharm}` : "",
+          c.bonusPowder ? `축복가루 +${c.bonusPowder}` : ""
+        ].filter(Boolean).join(", ");
+
+        return `
+          <div class="sub-box">
+            <div class="sub-box-header">
+              <span class="sub-box-title">의뢰 #${idx + 1} · +${c.reqLevel} 이상 검 납품</span>
+              <span style="color:var(--gold); font-weight:800; font-size:0.84rem;">+${c.rewardGold.toLocaleString()} G</span>
+            </div>
+            <p class="sub-box-desc">
+              목표 등급: +${c.reqLevel} (${targetInfo.name}) · 현재 내 검: +${state.level}
+              ${bonusTxt ? `<br/><span style="color:var(--emerald); font-weight:700;">보너스: ${bonusTxt}</span>` : ""}
+            </p>
+            <button class="${met ? "btn-primary-action" : "btn-secondary-action"}" style="width:100%;"
+              data-commission-idx="${idx}" ${met && !isForging ? "" : "disabled"}>
+              ${met ? "✅ 검 납품 완료하기 (+0 초기화)" : `+${c.reqLevel} 강화 필요`}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      dom.commissionList.querySelectorAll("[data-commission-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => deliverCommission(Number(btn.dataset.commissionIdx)));
+      });
+    }
+
+    function renderMarket() {
+      dom.marketRows.innerHTML = MARKET_ITEMS.map((item) => {
+        const qty = state.materials[item.key] || 0;
+        const m = state.market[item.key] || { price: item.basePrice, stateTag: "normal" };
+        const tagText = m.stateTag === "surge" ? "급등" : m.stateTag === "dip" ? "하락" : "평온";
+        const tagClass = m.stateTag === "surge" ? "market-surge" : m.stateTag === "dip" ? "market-dip" : "market-normal";
+
+        return `
+          <div class="sub-box" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px;">
+            <div>
+              <div style="font-size:0.86rem; font-weight:700;">
+                ${item.label} <span class="market-badge ${tagClass}">${tagText}</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--text-secondary);">
+                시세: <strong style="color:var(--gold);">${m.price} G</strong> · 보유: <strong>${qty}개</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn market-sell-one" data-mat="${item.key}" ${qty < 1 ? "disabled" : ""}>1개 판매</button>
+              <button class="mini-btn active-toggle market-sell-all" data-mat="${item.key}" ${qty < 1 ? "disabled" : ""}>모두 판매</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      dom.marketRows.querySelectorAll(".market-sell-one").forEach((b) => {
+        b.addEventListener("click", () => sellMaterial(b.dataset.mat, 1));
+      });
+      dom.marketRows.querySelectorAll(".market-sell-all").forEach((b) => {
+        b.addEventListener("click", () => sellMaterial(b.dataset.mat, Infinity));
+      });
+    }
+
+    function renderBoss() {
+      const spec = getBossSpec(state.bossIndex);
+      const hpPct = Math.max(0, Math.min(100, (state.bossHp / spec.maxHp) * 100));
+      dom.bossNameDisplay.textContent = `🐉 현상수배 #${state.bossIndex + 1} · ${spec.name}`;
+      dom.bossRewardDisplay.textContent = `보상: ${spec.rewardGold.toLocaleString()} G`;
+      dom.bossHpFill.style.width = `${hpPct}%`;
+      dom.bossHpText.textContent = `HP ${Math.max(0, Math.floor(state.bossHp)).toLocaleString()} / ${spec.maxHp.toLocaleString()}`;
+      dom.bossAttackBtn.disabled = isForging;
+      dom.bossCounterBtn.disabled = isForging;
+    }
+
+    function renderHire() {
+      dom.hireList.innerHTML = HIRE_ROLES.map((role) => {
+        const count = state.hired[role.id] || 0;
+        const cost = Math.round(role.baseCost * Math.pow(1.45, count));
+        return `
+          <div class="sub-box" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px;">
+            <div>
+              <div style="font-size:0.86rem; font-weight:700;">${role.name} <span style="color:var(--gold);">(${count}명)</span></div>
+              <div style="font-size:0.74rem; color:var(--text-secondary);">${role.desc}</div>
+            </div>
+            <button class="mini-btn active-toggle hire-buy-btn" style="flex:0 0 auto; padding:8px 11px;"
+              data-role="${role.id}" ${state.gold < cost ? "disabled" : ""}>
+              고용 (${cost.toLocaleString()}G)
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      dom.hireList.querySelectorAll(".hire-buy-btn").forEach((b) => {
+        b.addEventListener("click", () => hireWorker(b.dataset.role));
+      });
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("light-theme", Boolean(state.lightTheme));
+      dom.themeIcon.textContent = state.lightTheme ? "☀️" : "🌙";
+      dom.themeLabel.textContent = state.lightTheme ? "라이트 테마" : "다크 테마";
+
+      const info = getSwordInfo(state.level);
+      const nextInfo = getSwordInfo(Math.min(MAX_LEVEL, state.level + 1));
+      const cost = getEnhanceCost(state.level);
+      const rate = getEffectiveSuccessRate();
+      const penalty = getPenaltyType(state.level);
+      const hasBlessing = state.useBlessingPowder && state.blessingPowders > 0;
+
+      dom.goldDisplay.textContent = `${state.gold.toLocaleString()} G`;
+      dom.huntCountDisplay.textContent = `${state.huntCount.toLocaleString()}회`;
+      dom.soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+      dom.soundLabel.textContent = state.soundEnabled ? "소리 ON" : "소리 OFF";
+
+      dom.ironOreCount.textContent = state.materials.ironOre;
+      dom.manaStoneCount.textContent = state.materials.manaStone;
+      dom.blessingOreCount.textContent = state.materials.blessingOre;
+      dom.steelShardCount.textContent = state.materials.steelShard;
+      dom.manaShardCount.textContent = state.materials.manaShard;
+      dom.autoIncomeHint.textContent = `고용 수익: 초당 ${getAutoGoldPerSec()} G`;
+
+      dom.levelBadge.textContent = `+${state.level} 강화 · ${info.title}`;
+      dom.levelBadge.style.color = info.color;
+
+      dom.riskBadge.className = "risk-chip";
+      if (state.level >= MAX_LEVEL) {
+        dom.riskBadge.classList.add("risk-safe");
+        dom.riskBadge.textContent = "최고 경지 달성";
+      } else if (hasBlessing) {
+        dom.riskBadge.classList.add("risk-safe");
+        dom.riskBadge.textContent = "축복 방어 활성화";
+      } else if (penalty === "keep") {
+        dom.riskBadge.classList.add("risk-safe");
+        dom.riskBadge.textContent = "실패 시 유지";
+      } else if (penalty === "drop") {
+        dom.riskBadge.classList.add("risk-drop");
+        dom.riskBadge.textContent = "실패 시 -1 하락";
+      } else {
+        dom.riskBadge.classList.add("risk-destroy");
+        dom.riskBadge.textContent = "실패 시 검 파괴 주의";
+      }
+
+      dom.swordNameDisplay.textContent = `+${state.level} ${info.name}`;
+      dom.swordNameDisplay.style.color = info.color;
+      dom.swordDescDisplay.textContent = info.desc;
+      dom.atkDisplay.textContent = info.atk.toLocaleString();
+      dom.nextAtkDisplay.textContent = state.level >= MAX_LEVEL
+        ? "최대 공격력 도달"
+        : `성공 시 +${(nextInfo.atk - info.atk).toLocaleString()} (${nextInfo.atk.toLocaleString()})`;
+
+      dom.probDisplay.textContent = state.level >= MAX_LEVEL ? "MAX" : `${rate}%`;
+      dom.costDisplay.textContent = state.level >= MAX_LEVEL ? "-" : `${cost.toLocaleString()} G`;
+      dom.probBarFill.style.width = `${state.level >= MAX_LEVEL ? 100 : rate}%`;
+
+      if (state.level >= MAX_LEVEL) {
+        dom.penaltyDisplay.textContent = "없음";
+        dom.penaltyDisplay.style.color = "var(--gold)";
+      } else if (hasBlessing) {
+        dom.penaltyDisplay.textContent = "방어됨";
+        dom.penaltyDisplay.style.color = "#10b981";
+      } else if (penalty === "keep") {
+        dom.penaltyDisplay.textContent = "유지";
+        dom.penaltyDisplay.style.color = "#10b981";
+      } else if (penalty === "drop") {
+        dom.penaltyDisplay.textContent = "-1 하락";
+        dom.penaltyDisplay.style.color = "#f59e0b";
+      } else {
+        dom.penaltyDisplay.textContent = "파괴(+0)";
+        dom.penaltyDisplay.style.color = "#ef4444";
+      }
+
+      dom.luckyCharmCount.textContent = `${state.luckyCharms}개`;
+      dom.blessingPowderCount.textContent = `${state.blessingPowders}개`;
+      dom.buyLuckyCharmBtn.disabled = state.gold < LUCKY_CHARM_COST || isForging;
+      dom.buyBlessingBtn.disabled = state.gold < BLESSING_POWDER_COST || isForging;
+
+      dom.useLuckyCharmBtn.disabled = state.luckyCharms <= 0 || isForging;
+      dom.useLuckyCharmBtn.textContent = state.useLuckyCharm ? "장착 중 ✓" : "장착하기";
+      dom.useLuckyCharmBtn.classList.toggle("active-toggle", state.useLuckyCharm);
+      dom.luckyCharmCard.classList.toggle("selected", state.useLuckyCharm);
+
+      dom.useBlessingBtn.disabled = state.blessingPowders <= 0 || isForging;
+      dom.useBlessingBtn.textContent = state.useBlessingPowder ? "장착 중 ✓" : "장착하기";
+      dom.useBlessingBtn.classList.toggle("active-toggle", state.useBlessingPowder);
+      dom.blessingPowderCard.classList.toggle("selected", state.useBlessingPowder);
+
+      if (state.level >= MAX_LEVEL) {
+        dom.enhanceBtn.disabled = true;
+        dom.enhanceBtn.textContent = "🏆 최고 등급 (+20 천마신검) 달성!";
+      } else {
+        dom.enhanceBtn.disabled = isForging || state.gold < cost;
+        dom.enhanceBtn.textContent = state.gold < cost
+          ? `골드 부족 (필요: ${cost.toLocaleString()} G)`
+          : `🔨 검 강화 시도 (${cost.toLocaleString()} G)`;
+      }
+
+      const huntReward = getHuntReward(state.level);
+      const sellPrice = getSellPrice(state.level);
+      dom.huntBtn.textContent = `🗡️ 사냥 (+${huntReward.toLocaleString()} G)`;
+      dom.huntBtn.disabled = Date.now() < huntCooldownUntil || isForging;
+      dom.sellBtn.textContent = `💰 검 판매 (+${sellPrice.toLocaleString()} G)`;
+      dom.sellBtn.disabled = isForging;
+
+      const salvage = getSalvageYield(state.level);
+      dom.salvagePreview.textContent = `강철조각 +${salvage.steel}` + (salvage.mana ? ` · 마력파편 +${salvage.mana}` : "");
+      dom.salvageBtn.disabled = isForging;
+      dom.craftCharmBtn.disabled = isForging || (state.materials.steelShard + state.materials.manaShard < 6);
+
+      // 탭 활성화 상태
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `panel-${state.activeTab}`);
+      });
+
+      // 구제 지원금 버튼 상태
+      const aidRemainMs = Math.max(0, AID_COOLDOWN_MS - (Date.now() - state.lastAidAt));
+      const canClaimAid = state.gold < 250 && aidRemainMs === 0;
+      dom.claimAidBtn.disabled = !canClaimAid || isForging;
+      if (state.gold >= 250) {
+        dom.aidStatusText.textContent = "보유 250G 이상";
+        dom.aidStatusText.style.color = "var(--text-secondary)";
+      } else if (aidRemainMs > 0) {
+        dom.aidStatusText.textContent = `${Math.ceil(aidRemainMs / 1000)}초 남음`;
+        dom.aidStatusText.style.color = "#f59e0b";
+      } else {
+        dom.aidStatusText.textContent = "수령 가능!";
+        dom.aidStatusText.style.color = "#10b981";
+      }
+
+      updateSwordVisual(state.level, info);
+      renderCommissions();
+      renderMarket();
+      renderBoss();
+      renderHire();
+
+      dom.logList.innerHTML = state.logs.map((entry) => `
+        <div class="log-item ${entry.type}">
+          <span>${escapeHtml(entry.text)}</span>
+          <span class="log-time">${escapeHtml(entry.time)}</span>
+        </div>
+      `).join("");
+    }
+
+    /* ==========================================================================
+       5. 핵심 게임 로직 (강화, 사냥, 판매, 의뢰, 채굴, 분해, 시세, 주사위, 보스, 고용)
+       ========================================================================== */
+    function attemptEnhance() {
+      if (isForging || state.level >= MAX_LEVEL) return;
+      const cost = getEnhanceCost(state.level);
+      if (state.gold < cost) return;
+
+      isForging = true;
+      state.gold -= cost;
+      const startLevel = state.level;
+      const rate = getEffectiveSuccessRate();
+      const usingLucky = state.useLuckyCharm && state.luckyCharms > 0;
+      const usingBlessing = state.useBlessingPowder && state.blessingPowders > 0;
+
+      if (usingLucky) {
+        state.luckyCharms -= 1;
+        if (state.luckyCharms <= 0) state.useLuckyCharm = false;
+      }
+      renderAll();
+
+      dom.hammerAnim.classList.add("striking");
+      dom.swordWrapper.classList.add("forging");
+      const cx = sparkCanvas.width * 0.5;
+      const cy = sparkCanvas.height * 0.52;
+
+      soundEngine.playHammerHit();
+      spawnSparks(cx, cy, 12, "#fbbf24", 0.9);
+
+      const t2 = setTimeout(() => {
+        soundEngine.playHammerHit();
+        spawnSparks(cx, cy, 16, "#fb923c", 1.1);
+      }, 420);
+
+      setTimeout(() => {
+        clearTimeout(t2);
+        dom.hammerAnim.classList.remove("striking");
+        dom.swordWrapper.classList.remove("forging");
+
+        if (Math.random() * 100 < rate) {
+          state.level += 1;
+          const newInfo = getSwordInfo(state.level);
+          soundEngine.playSuccess();
+          triggerFlash("active-success");
+          triggerShake(state.level >= 10);
+          spawnSparks(cx, cy, 38 + state.level * 2, newInfo.color, 1.45);
+          showFloatingBanner(`✨ 강화 성공! +${state.level} ${newInfo.name}`, "#fef08a", "rgba(6, 78, 59, 0.92)");
+          addLog("success", `+${startLevel} → +${state.level} [${newInfo.name}] 강화 성공! (확률 ${rate}%)`);
+        } else {
+          const penalty = getPenaltyType(startLevel);
+          if (penalty === "keep") {
+            soundEngine.playFail();
+            triggerFlash("active-fail");
+            triggerShake(false);
+            showFloatingBanner("강화 실패 · 등급 유지", "#e2e8f0", "rgba(51, 65, 85, 0.92)");
+            addLog("fail", `+${startLevel} 강화 실패(확률 ${rate}%) — 등급 유지`);
+          } else if (penalty === "drop") {
+            if (usingBlessing) {
+              state.blessingPowders -= 1;
+              if (state.blessingPowders <= 0) state.useBlessingPowder = false;
+              soundEngine.playFail();
+              triggerFlash("active-fail");
+              showFloatingBanner("🛡️ 축복의 가루로 하락 방어!", "#6ee7b7", "rgba(6, 78, 59, 0.92)");
+              addLog("info", `+${startLevel} 실패했으나 [축복의 가루]로 -1 하락 방어!`);
+            } else {
+              state.level = Math.max(0, startLevel - 1);
+              soundEngine.playFail();
+              triggerFlash("active-fail");
+              triggerShake(true);
+              showFloatingBanner(`⚠️ 실패! +${state.level}로 하락`, "#fde68a", "rgba(120, 53, 15, 0.92)");
+              addLog("fail", `+${startLevel} 강화 실패 — +${state.level}로 하락`);
+            }
+          } else {
+            if (usingBlessing) {
+              state.blessingPowders -= 1;
+              if (state.blessingPowders <= 0) state.useBlessingPowder = false;
+              soundEngine.playFail();
+              triggerFlash("active-fail");
+              showFloatingBanner("🛡️ 축복의 가루로 파괴 방어!", "#6ee7b7", "rgba(6, 78, 59, 0.92)");
+              addLog("info", `+${startLevel} 실패했으나 [축복의 가루]로 검 파괴 방어!`);
+            } else {
+              const brokenInfo = getSwordInfo(startLevel);
+              state.level = 0;
+              state.useBlessingPowder = false;
+              soundEngine.playDestroy();
+              triggerFlash("active-destroy");
+              triggerShake(true);
+              spawnSparks(cx, cy, 48, "#ef4444", 1.6);
+              showFloatingBanner("💥 검 파괴! +0 초기화", "#fecaca", "rgba(127, 29, 29, 0.95)");
+              addLog("destroy", `💥 +${startLevel} [${brokenInfo.name}] 파괴되어 +0으로 초기화됨`);
+            }
+          }
+        }
+
+        isForging = false;
+        saveState();
+        renderAll();
+      }, 860);
+    }
+
+    function deliverCommission(idx) {
+      if (isForging) return;
+      const c = state.commissions[idx];
+      if (!c || state.level < c.reqLevel) return;
+
+      const deliveredLevel = state.level;
+      state.gold += c.rewardGold;
+      state.luckyCharms += c.bonusCharm;
+      state.blessingPowders += c.bonusPowder;
+      state.level = 0;
+      state.commissions[idx] = generateCommission(idx, state.level);
+
+      soundEngine.playSuccess();
+      showFloatingBanner(`📜 의뢰 완료! +${c.rewardGold.toLocaleString()} G`, "#fef08a", "rgba(6, 78, 59, 0.92)");
+      addLog("success", `의뢰 #${idx + 1}(+${deliveredLevel} 납품) 완료! +${c.rewardGold.toLocaleString()}G 획득`);
+      saveState();
+      renderAll();
+    }
+
+    // 광산 타이밍 루프
+    let minePos = 0;
+    let mineDir = 1;
+    const sweetStart = 36;
+    const sweetEnd = 64;
+
+    setInterval(() => {
+      minePos += mineDir * 2.4;
+      if (minePos >= 100) { minePos = 100; mineDir = -1; }
+      if (minePos <= 0) { minePos = 0; mineDir = 1; }
+      dom.mineCursor.style.left = `${minePos}%`;
+    }, 30);
+
+    function handleMineStrike() {
+      if (isForging) return;
+      const inSweet = minePos >= sweetStart && minePos <= sweetEnd;
+      soundEngine.playHammerHit();
+
+      if (inSweet) {
+        const ironGain = 2 + Math.floor(Math.random() * 2);
+        const manaGain = Math.random() < 0.55 ? 1 : 0;
+        const blessingGain = Math.random() < 0.22 ? 1 : 0;
+        state.materials.ironOre += ironGain;
+        state.materials.manaStone += manaGain;
+        state.materials.blessingOre += blessingGain;
+        soundEngine.playCoin();
+        addLog("success", `정확한 채굴! 철광석 +${ironGain}` + (manaGain ? `, 마력석 +${manaGain}` : "") + (blessingGain ? `, 축복원석 +${blessingGain}` : ""));
+      } else {
+        state.materials.ironOre += 1;
+        addLog("info", `광맥 채굴 완료: 철광석 +1 획득 (초록 구간 적중 시 희귀 광석 확률 상승)`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function handleSalvageSword() {
+      if (isForging) return;
+      const info = getSwordInfo(state.level);
+      const yieldRes = getSalvageYield(state.level);
+      state.materials.steelShard += yieldRes.steel;
+      state.materials.manaShard += yieldRes.mana;
+      state.level = 0;
+      soundEngine.playCoin();
+      addLog("info", `+${info.level} [${info.name}] 분해 → 강철조각 +${yieldRes.steel}` + (yieldRes.mana ? `, 마력파편 +${yieldRes.mana}` : ""));
+      saveState();
+      renderAll();
+    }
+
+    function handleCraftCharm() {
+      if (isForging) return;
+      const totalShards = state.materials.steelShard + state.materials.manaShard;
+      if (totalShards < 6) return;
+
+      let need = 6;
+      const fromSteel = Math.min(state.materials.steelShard, need);
+      state.materials.steelShard -= fromSteel;
+      need -= fromSteel;
+      if (need > 0) {
+        state.materials.manaShard -= Math.min(state.materials.manaShard, need);
+      }
+      state.luckyCharms += 1;
+      state.useLuckyCharm = true;
+      soundEngine.playCoin();
+      addLog("success", `조각 6개를 모아 [행운의 부적] 1개를 제작했습니다!`);
+      saveState();
+      renderAll();
+    }
+
+    function sellMaterial(key, qty) {
+      const owned = state.materials[key] || 0;
+      const m = state.market[key];
+      if (owned <= 0 || !m) return;
+      const sellQty = qty === Infinity ? owned : Math.min(owned, qty);
+      const earned = sellQty * m.price;
+      state.materials[key] -= sellQty;
+      state.gold += earned;
+      soundEngine.playCoin();
+      addLog("info", `${sellQty}개 판매로 +${earned.toLocaleString()}G 수익 정산`);
+      saveState();
+      renderAll();
+    }
+
+    function getWagerAmount() {
+      if (state.wagerMode === "all") return state.gold;
+      return Math.min(state.gold, Number(state.wagerMode) || 100);
+    }
+
+    function handleDiceRoll(mult) {
+      if (isForging) return;
+      const wager = getWagerAmount();
+      if (wager <= 0 || state.gold < wager) return;
+
+      const winRate = mult === 2 ? 46 : mult === 3 ? 30 : 17;
+      state.gold -= wager;
+      const won = Math.random() * 100 < winRate;
+
+      if (won) {
+        const payout = wager * mult;
+        state.gold += payout;
+        soundEngine.playSuccess();
+        dom.diceResultBadge.textContent = `승리! +${payout.toLocaleString()}G`;
+        dom.diceResultBadge.style.color = "#10b981";
+        addLog("success", `주사위 ${mult}배 도전 성공! ${wager.toLocaleString()}G → ${payout.toLocaleString()}G`);
+      } else {
+        soundEngine.playFail();
+        dom.diceResultBadge.textContent = `패배 (-${wager.toLocaleString()}G)`;
+        dom.diceResultBadge.style.color = "#ef4444";
+        addLog("fail", `주사위 ${mult}배 도전 실패 (-${wager.toLocaleString()}G)`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function handleClaimAid() {
+      const now = Date.now();
+      if (state.gold >= 250 || now - state.lastAidAt < AID_COOLDOWN_MS) return;
+      state.gold += 350;
+      state.lastAidAt = now;
+      soundEngine.playCoin();
+      addLog("info", `대장간 구제 지원금 +350G를 수령했습니다.`);
+      saveState();
+      renderAll();
+    }
+
+    function handleBossHit(isCounter) {
+      if (isForging) return;
+      const info = getSwordInfo(state.level);
+      const spec = getBossSpec(state.bossIndex);
+      const mult = isCounter ? 2.2 : 1.0;
+      const dmg = Math.max(25, Math.round(info.atk * mult * (0.9 + Math.random() * 0.25)));
+      state.bossHp -= dmg;
+      soundEngine.playHammerHit();
+
+      if (state.bossHp <= 0) {
+        const reward = spec.rewardGold;
+        state.gold += reward;
+        state.huntCount += 1;
+        state.materials.manaStone += 1;
+        state.bossIndex += 1;
+        const nextSpec = getBossSpec(state.bossIndex);
+        state.bossHp = nextSpec.maxHp;
+        soundEngine.playSuccess();
+        triggerFlash("active-success");
+        addLog("success", `🐉 [${spec.name}] 토벌 성공! +${reward.toLocaleString()}G & 마력석 +1 획득!`);
+      } else {
+        addLog("info", `보스에게 ${dmg.toLocaleString()} 피해(${isCounter ? "회격" : "검격"})`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function hireWorker(roleId) {
+      const role = HIRE_ROLES.find((r) => r.id === roleId);
+      if (!role) return;
+      const count = state.hired[roleId] || 0;
+      const cost = Math.round(role.baseCost * Math.pow(1.45, count));
+      if (state.gold < cost) return;
+
+      state.gold -= cost;
+      state.hired[roleId] = count + 1;
+      soundEngine.playCoin();
+      addLog("info", `${role.name} 고용 완료! (-${cost.toLocaleString()}G)`);
+      saveState();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       6. 모달, 타이머 및 이벤트 바인딩
+       ========================================================================== */
+    function openConfirmModal(title, text, onConfirm) {
+      dom.modalTitle.textContent = title;
+      dom.modalText.textContent = text;
+      pendingModalAction = onConfirm;
+      dom.confirmModal.classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      pendingModalAction = null;
+      dom.confirmModal.classList.remove("open");
+    }
+
+    dom.modalCancelBtn.addEventListener("click", closeConfirmModal);
+    dom.modalConfirmBtn.addEventListener("click", () => {
+      const fn = pendingModalAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".wager-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".wager-btn").forEach((b) => b.classList.remove("active-toggle"));
+        btn.classList.add("active-toggle");
+        state.wagerMode = btn.dataset.wager;
+        saveState();
+      });
+    });
+
+    document.querySelectorAll(".dice-roll-btn").forEach((btn) => {
+      btn.addEventListener("click", () => handleDiceRoll(Number(btn.dataset.mult)));
+    });
+
+    dom.enhanceBtn.addEventListener("click", attemptEnhance);
+    dom.huntBtn.addEventListener("click", () => {
+      if (isForging || Date.now() < huntCooldownUntil) return;
+      const reward = getHuntReward(state.level);
+      state.gold += reward;
+      state.huntCount += 1;
+      huntCooldownUntil = Date.now() + HUNT_COOLDOWN_MS;
+      soundEngine.playCoin();
+      showFloatingBanner(`+${reward.toLocaleString()} G 획득!`, "#a7f3d0", "rgba(6, 78, 59, 0.9)");
+      addLog("info", `사냥 완료! +${reward.toLocaleString()}G 획득`);
+      saveState();
+      renderAll();
+    });
+
+    dom.sellBtn.addEventListener("click", () => {
+      if (isForging) return;
+      const info = getSwordInfo(state.level);
+      const price = getSellPrice(state.level);
+      openConfirmModal(
+        "검 판매 확인",
+        `+${state.level} [${info.name}]을(를) ${price.toLocaleString()}G에 판매하시겠습니까? 판매 후 +0 녹슨 나무검으로 시작합니다.`,
+        () => {
+          state.gold += price;
+          state.level = 0;
+          soundEngine.playCoin();
+          addLog("info", `+${info.level} [${info.name}] 판매 → +${price.toLocaleString()}G 정산`);
+          saveState();
+          renderAll();
+        }
+      );
+    });
+
+    dom.buyLuckyCharmBtn.addEventListener("click", () => {
+      if (state.gold < LUCKY_CHARM_COST || isForging) return;
+      state.gold -= LUCKY_CHARM_COST;
+      state.luckyCharms += 1;
+      state.useLuckyCharm = true;
+      soundEngine.playCoin();
+      addLog("info", `행운의 부적 구매 (-${LUCKY_CHARM_COST}G)`);
+      saveState();
+      renderAll();
+    });
+
+    dom.buyBlessingBtn.addEventListener("click", () => {
+      if (state.gold < BLESSING_POWDER_COST || isForging) return;
+      state.gold -= BLESSING_POWDER_COST;
+      state.blessingPowders += 1;
+      state.useBlessingPowder = true;
+      soundEngine.playCoin();
+      addLog("info", `축복의 가루 구매 (-${BLESSING_POWDER_COST}G)`);
+      saveState();
+      renderAll();
+    });
+
+    dom.useLuckyCharmBtn.addEventListener("click", () => {
+      if (state.luckyCharms <= 0 || isForging) return;
+      state.useLuckyCharm = !state.useLuckyCharm;
+      saveState();
+      renderAll();
+    });
+
+    dom.useBlessingBtn.addEventListener("click", () => {
+      if (state.blessingPowders <= 0 || isForging) return;
+      state.useBlessingPowder = !state.useBlessingPowder;
+      saveState();
+      renderAll();
+    });
+
+    dom.mineStrikeBtn.addEventListener("click", handleMineStrike);
+    dom.salvageBtn.addEventListener("click", handleSalvageSword);
+    dom.craftCharmBtn.addEventListener("click", handleCraftCharm);
+    dom.claimAidBtn.addEventListener("click", handleClaimAid);
+    dom.bossAttackBtn.addEventListener("click", () => handleBossHit(false));
+    dom.bossCounterBtn.addEventListener("click", () => handleBossHit(true));
+
+    dom.refreshMarketBtn.addEventListener("click", () => {
+      if (state.gold < 50) return;
+      state.gold -= 50;
+      state.market = rollMarketPrices();
+      soundEngine.playCoin();
+      addLog("info", "시세를 수동 갱신했습니다. (-50G)");
+      saveState();
+      renderAll();
+    });
+
+    dom.themeToggleBtn.addEventListener("click", () => {
+      state.lightTheme = !state.lightTheme;
+      saveState();
+      renderAll();
+    });
+
+    dom.soundToggleBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) soundEngine.playCoin();
+      saveState();
+      renderAll();
+    });
+
+    dom.clearLogBtn.addEventListener("click", () => {
+      state.logs = [{ type: "info", text: "기록이 비워졌습니다.", time: getNowTimeStr() }];
+      saveState();
+      renderAll();
+    });
+
+    dom.resetSaveBtn.addEventListener("click", () => {
+      openConfirmModal(
+        "진행 데이터 초기화",
+        "모든 골드, 강화 등급, 광석/조각, 고용 및 기록이 초기화됩니다. 계속할까요?",
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createDefaultState();
+          saveState();
+          renderAll();
+        }
+      );
+    });
+
+    // 2초마다 고용 조수 자동 수익 & 사냥 쿨타임/구제 타이머 갱신
+    setInterval(() => {
+      let earnedGold = 0;
+      let earnedOre = 0;
+      for (const r of HIRE_ROLES) {
+        const cnt = state.hired[r.id] || 0;
+        earnedGold += cnt * r.goldPerTick;
+        earnedOre += cnt * r.orePerTick;
+      }
+      if (earnedGold > 0 || earnedOre > 0) {
+        state.gold += earnedGold;
+        state.materials.ironOre += earnedOre;
+        saveState();
+      }
+      renderAll();
+    }, 2000);
+
+    // 18초마다 시세 자동 변동
+    setInterval(() => {
+      state.market = rollMarketPrices();
+      saveState();
+      if (state.activeTab === "market") renderMarket();
+    }, 18000);
+
+    window.addEventListener("resize", resizeSparkCanvas);
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeSparkCanvas();
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
