@@ -840,6 +840,101 @@
       font-size: 0.75rem;
       resize: none;
     }
+    /* ==========================================================================
+       그림판 디자인: 남색 바탕 + 금테 (제미나이 그림 사용)
+       ========================================================================== */
+    body:not(.light-theme) {
+      --bg-card: linear-gradient(180deg, rgba(31, 38, 74, 0.95), rgba(14, 17, 36, 0.96));
+      --bg-card-elevated: linear-gradient(180deg, #2f3862, #1d2340);
+      --bg-surface: rgba(11, 14, 32, 0.78);
+      --border-subtle: #a97b37;
+      --border-strong: #e2b866;
+      --line-soft: rgba(208, 164, 90, 0.34);
+      --text-primary: #f7eedb;
+      --text-secondary: #b9b3c4;
+      --gold: #ffcf6b;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1;
+      background: linear-gradient(rgba(8, 10, 24, 0.5), rgba(8, 10, 24, 0.82)), url("assets/bg_night.webp") center 30% / cover;
+    }
+    body.light-theme::before { background: linear-gradient(rgba(247, 240, 226, 0.8), rgba(239, 229, 208, 0.9)), url("assets/bg_night.webp") center 30% / cover; }
+    html { background: #080a18; }
+    body, body.light-theme { background: transparent; }
+    .ic { width: 1.7em; height: 1.7em; border-radius: 6px; vertical-align: -0.5em; margin-right: 3px; box-shadow: 0 0 0 1px rgba(208, 164, 90, 0.55); }
+    .top-header, .card, .material-strip, .modal-box {
+      border: 2px solid #b98a42;
+      box-shadow: inset 0 0 0 3px rgba(8, 9, 20, 0.85), inset 0 0 0 4px rgba(226, 184, 102, 0.42), 0 12px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: none;
+    }
+    body.light-theme .top-header, body.light-theme .card, body.light-theme .material-strip, body.light-theme .modal-box { box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px rgba(180, 83, 9, 0.35), 0 8px 20px rgba(90, 50, 10, 0.18); }
+    .brand-emblem { flex: 0 0 auto; padding: 0; overflow: hidden; width: 52px; height: 52px; border: 2px solid #e2b866; }
+    .brand-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #spriteToggleBtn { display: none; }
+    .mat-chip { padding: 3px 11px 3px 4px; }
+    .mat-chip .ic { border-radius: 50%; }
+    .stat-pill.gold-pill { padding: 4px 12px 4px 6px; }
+
+    /* 화덕 앞 모루 */
+    .forge-stage { height: 350px; background: url("assets/bg_forge.webp") 50% 42% / cover; border: 2px solid #b98a42; }
+    .forge-stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 52%, rgba(255, 150, 50, 0.32), transparent 46%); animation: hearthFlicker 1.3s ease-in-out infinite; }
+    .forge-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, rgba(8, 8, 16, 0.18) 20%, rgba(8, 8, 16, 0.66) 100%); }
+    .hearth-bg { display: none; }
+    .aura-ring { bottom: 90px; width: 230px; height: 230px; }
+    .sword-wrapper { height: 238px; width: 200px; margin-bottom: -10px; }
+    .sword-wrapper img { max-width: 200px; max-height: 236px; height: 236px; width: auto; }
+    .anvil-stone { width: 200px; height: 118px; margin-bottom: -26px; border: 0; border-radius: 0; box-shadow: none; background: url("assets/anvil.webp") center / contain no-repeat; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7)); }
+    .anvil-stone::before { display: none; }
+    .hammer-anim { width: auto; height: 150px; top: 92px; left: 56%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
+
+    /* 단추 */
+    .btn-primary, .tab-btn.active, .mini-btn.active-toggle {
+      background: linear-gradient(180deg, #ffe6a6 0%, #e9b95a 48%, #b67c28 100%);
+      border: 1px solid #fff0c2; color: #3a2006; box-shadow: inset 0 0 0 1px rgba(110, 66, 12, 0.4), 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+    .enhance-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; font-size: 1.14rem; color: #3a2006;
+      background: linear-gradient(180deg, #ffedb8 0%, #f0bf5c 46%, #b9771f 100%); border: 2px solid #fff0c2;
+      box-shadow: inset 0 0 0 2px rgba(110, 66, 12, 0.45), 0 8px 20px rgba(240, 160, 50, 0.32);
+    }
+    .enhance-btn::before { content: ""; width: 24px; height: 44px; background: url("assets/hammer.webp") center / contain no-repeat; transform: rotate(28deg); margin-right: 4px; }
+    .btn-emerald { background: linear-gradient(180deg, #2f8a63, #14523a); border-color: #7fd3a8; color: #effff6; }
+    .btn-crimson { background: linear-gradient(180deg, #8c3040, #471420); border-color: #d98a8a; color: #ffe7e2; }
+    .btn-action, .icon-btn, .mini-btn, .tab-btn { text-shadow: none; }
+    .tab-btn { display: inline-flex; align-items: center; padding: 6px 12px 6px 7px; }
+    .tab-btn .ic { margin-right: 6px; }
+
+    /* 검 그림 칸 */
+    .sw-thumb { display: block; height: 64px; margin: 4px auto 3px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
+    .inv-slot { min-width: 0; }
+    .inv-slot.active { box-shadow: inset 0 0 14px rgba(255, 207, 107, 0.35), inset 0 0 0 1px rgba(255, 207, 107, 0.6); }
+    .codex-item .sw-thumb { height: 92px; }
+    .codex-item.locked .sw-thumb { filter: brightness(0); }
+    .codex-item.locked { opacity: 0.6; }
+
+    /* 그림 카드 */
+    .art-row { display: flex; gap: 11px; align-items: center; }
+    .art-row > div { flex: 1; min-width: 0; }
+    .art-pic { flex: 0 0 auto; width: 62px; height: 62px; border-radius: 11px; border: 2px solid #b98a42; object-fit: cover; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
+    .art-pic.big { width: 88px; height: 88px; }
+    .art-pic.sword { object-fit: contain; background: #141a33; padding: 3px; }
+    .scene { height: 170px; border-radius: 14px; border: 2px solid #b98a42; margin-bottom: 10px; background: center / cover; box-shadow: inset 0 -40px 50px rgba(8, 9, 20, 0.6); }
+    .boss-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 10px; }
+    .boss-pick button { position: relative; padding: 0; overflow: hidden; border-radius: 12px; border: 2px solid #6d5530; background: #141a33; color: #f7eedb; aspect-ratio: 1 / 1.22; font-size: 0.7rem; font-weight: 800; line-height: 1.25; }
+    .boss-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.75) brightness(0.72); }
+    .boss-pick span { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 3px 5px; background: linear-gradient(transparent, rgba(8, 9, 20, 0.95)); word-break: keep-all; }
+    .boss-pick button.on { border-color: #ff8f6b; box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
+    .boss-pick button.on img { filter: none; }
+    .duel { position: relative; display: flex; justify-content: space-between; align-items: flex-end; height: 190px; padding: 10px; border-radius: 14px; border: 2px solid #b98a42; margin-bottom: 10px; background: linear-gradient(rgba(8, 9, 20, 0.15), rgba(8, 9, 20, 0.6)), url("assets/bg_night.webp") center 60% / cover; }
+    .duel img { width: 118px; height: 118px; border-radius: 14px; border: 2px solid #7fb8e8; object-fit: cover; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
+    .duel img.foe { width: 164px; height: 164px; border-color: #ff8f6b; }
+    .duel img.stun { filter: grayscale(0.8) brightness(0.75); }
+    .duel b { font-size: 1.5rem; color: #ffcf6b; align-self: center; text-shadow: 0 2px 6px #000; }
+    @media (max-width: 560px) {
+      .boss-pick button { aspect-ratio: auto; height: 118px; } .boss-pick img { height: 64px; } .boss-pick span { top: 64px; padding: 5px 2px; font-size: 0.62rem; background: #10142b; }
+      .duel { height: 150px; } .duel img { width: 88px; height: 88px; } .duel img.foe { width: 124px; height: 124px; }
+      .scene { height: 130px; }
+    }
   </style>
 </head>
 <body>
@@ -855,7 +950,7 @@
     <!-- 상단 헤더 -->
     <header class="top-header">
       <div class="brand-group">
-        <div class="brand-emblem">劍</div>
+        <div class="brand-emblem"><img src="assets/apprentice.webp" alt="" /></div>
         <div>
           <h1 class="brand-title">천마 대장간 v4.0</h1>
           <div class="brand-sub">무기 보관함 · 장인의 집념 · 도감 · 인챈트 · 실시간 보스 패링 · 멀티 세이브</div>
@@ -864,7 +959,7 @@
 
       <div class="header-right">
         <div class="stat-pill gold-pill">
-          <span class="label">골드</span>
+          <img class="ic" src="assets/ic_coin.webp" alt="" />
           <span id="goldDisplay">1,000 G</span>
         </div>
         <button id="saveModalBtn" class="icon-btn" type="button">💾 슬롯 <span id="slotNumLabel">1</span></button>
@@ -877,12 +972,12 @@
     <!-- 재료 & 도감 영구 버프 요약 바 -->
     <section class="material-strip">
       <div class="mat-pills">
-        <span class="mat-chip">⛏️ 철광석 <strong id="matIron">0</strong></span>
-        <span class="mat-chip">💎 마력석 <strong id="matMana">0</strong></span>
-        <span class="mat-chip">🌟 축복원석 <strong id="matBless">0</strong></span>
-        <span class="mat-chip">🔩 강철조각 <strong id="matSteel">0</strong></span>
-        <span class="mat-chip">🔮 마력파편 <strong id="matShard">0</strong></span>
-        <span class="mat-chip">🔥 보스 핵 <strong id="matCore">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_iron.webp" alt="" />철광석 <strong id="matIron">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_mana.webp" alt="" />마력석 <strong id="matMana">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_bless.webp" alt="" />축복원석 <strong id="matBless">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_steel.webp" alt="" />강철조각 <strong id="matSteel">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_shard.webp" alt="" />마력파편 <strong id="matShard">0</strong></span>
+        <span class="mat-chip"><img class="ic" src="assets/ic_core.webp" alt="" />보스 핵 <strong id="matCore">0</strong></span>
       </div>
       <div id="codexBuffSummary" class="buff-summary">도감 버프: 공격력 +0% · 확률 +0%p · 골드 +0%</div>
     </section>
@@ -905,10 +1000,7 @@
 
           <div id="auraRing" class="aura-ring"></div>
 
-          <svg id="hammerAnim" class="hammer-anim" viewBox="0 0 100 100" fill="none">
-            <rect x="44" y="34" width="12" height="56" rx="4" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
-            <path d="M18 18 H82 L88 26 L82 36 H18 L12 26 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
-          </svg>
+          <img id="hammerAnim" class="hammer-anim" src="assets/hammer.webp" alt="" />
 
           <div id="swordWrapper" class="sword-wrapper"></div>
           <div class="anvil-stone"></div>
@@ -956,7 +1048,7 @@
         <div class="charm-grid">
           <div id="charmCard" class="charm-card">
             <div class="charm-row">
-              <span>🍀 행운의 부적</span>
+              <span><img class="ic" src="assets/ic_charm.webp" alt="" />행운의 부적</span>
               <span id="charmCount" style="color:var(--gold);">1개</span>
             </div>
             <div style="display:flex; gap:5px;">
@@ -970,7 +1062,7 @@
 
           <div id="powderCard" class="charm-card">
             <div class="charm-row">
-              <span>✨ 축복의 가루</span>
+              <span><img class="ic" src="assets/ic_powder.webp" alt="" />축복의 가루</span>
               <span id="powderCount" style="color:var(--gold);">1개</span>
             </div>
             <div style="display:flex; gap:5px;">
@@ -983,7 +1075,7 @@
           </div>
         </div>
 
-        <button id="enhanceBtn" class="enhance-btn" type="button">🔨 검 강화 시도 (80 G)</button>
+        <button id="enhanceBtn" class="enhance-btn" type="button">검 강화 시도 (80 G)</button>
 
         <div class="quick-row">
           <button id="huntBtn" class="btn-action btn-emerald" type="button">🗡️ 사냥 (+65G)</button>
@@ -1005,15 +1097,15 @@
       <div class="right-stack">
         <section class="card">
           <div class="tab-scroll" role="tablist">
-            <button class="tab-btn active" data-tab="boss" type="button">🐉 실시간 보스</button>
-            <button class="tab-btn" data-tab="quest" type="button">📜 의뢰 납품</button>
-            <button class="tab-btn" data-tab="enchant" type="button">🔮 속성 세공</button>
-            <button class="tab-btn" data-tab="mine" type="button">⛏️ 광산·연금</button>
-            <button class="tab-btn" data-tab="market" type="button">📈 시세 거래소</button>
-            <button class="tab-btn" data-tab="dice" type="button">🎲 주사위</button>
-            <button class="tab-btn" data-tab="hire" type="button">👷 조수 고용</button>
-            <button class="tab-btn" data-tab="codex" type="button">📖 검 도감</button>
-            <button class="tab-btn" data-tab="stats" type="button">🏆 통계·업적</button>
+            <button class="tab-btn active" data-tab="boss" type="button"><img class="ic" src="assets/ic_core.webp" alt="" />실시간 보스</button>
+            <button class="tab-btn" data-tab="quest" type="button"><img class="ic" src="assets/ic_scroll.webp" alt="" />의뢰 납품</button>
+            <button class="tab-btn" data-tab="enchant" type="button"><img class="ic" src="assets/ic_shard.webp" alt="" />속성 세공</button>
+            <button class="tab-btn" data-tab="mine" type="button"><img class="ic" src="assets/ic_iron.webp" alt="" />광산·연금</button>
+            <button class="tab-btn" data-tab="market" type="button"><img class="ic" src="assets/ic_coin.webp" alt="" />시세 거래소</button>
+            <button class="tab-btn" data-tab="dice" type="button"><img class="ic" src="assets/ic_dice.webp" alt="" />주사위</button>
+            <button class="tab-btn" data-tab="hire" type="button"><img class="ic" src="assets/apprentice.webp" alt="" />조수 고용</button>
+            <button class="tab-btn" data-tab="codex" type="button"><img class="ic" src="assets/hero.webp" alt="" />검 도감</button>
+            <button class="tab-btn" data-tab="stats" type="button"><img class="ic" src="assets/ic_chest.webp" alt="" />통계·업적</button>
           </div>
 
           <!-- 1. 실시간 보스 토벌전 -->
@@ -1022,7 +1114,7 @@
               <span class="sub-title">🐉 현상수배 실시간 보스 토벌 (단축키 1~4)</span>
               <span style="font-size:0.76rem; color:var(--text-secondary);">붉은 필살기 구간에서 [4: 회피 반격] 시 2.8배 + 기절!</span>
             </div>
-            <div id="bossSelectRow" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+            <div id="bossSelectRow" class="boss-pick"></div>
             <div id="bossArena" class="sub-box"></div>
           </div>
 
@@ -1048,6 +1140,7 @@
 
           <!-- 4. 광산 채굴 미니게임 (콤보 + 황금 광맥) & 연금 제작 -->
           <div id="panel-mine" class="tab-panel">
+            <div class="scene" style="background-image:url(assets/bg_mine.webp)"></div>
             <div class="sub-box">
               <div class="sub-header">
                 <span class="sub-title">⛏️ 심층 광맥 정밀 채굴</span>
@@ -1065,12 +1158,12 @@
 
             <div class="grid-2">
               <div class="sub-box">
-                <div class="sub-title">🍀 행운의 부적 연금</div>
+                <div class="sub-title"><img class="ic" src="assets/ic_charm.webp" alt="" />행운의 부적 연금</div>
                 <p class="sub-desc">강철조각 3개 + 마력석 1개</p>
                 <button id="craftCharmBtn" class="btn-action" style="width:100%;" type="button">부적 1개 제작</button>
               </div>
               <div class="sub-box">
-                <div class="sub-title">✨ 축복의 가루 정제</div>
+                <div class="sub-title"><img class="ic" src="assets/ic_powder.webp" alt="" />축복의 가루 정제</div>
                 <p class="sub-desc">마력파편 2개 + 축복원석 1개</p>
                 <button id="craftPowderBtn" class="btn-action" style="width:100%;" type="button">축복가루 1개 제작</button>
               </div>
@@ -1086,11 +1179,13 @@
                 <button id="rerollMarketBtn" class="icon-btn" type="button">🔄 갱신 (50G)</button>
               </div>
             </div>
+            <div class="scene" style="background-image:url(assets/bg_market.webp)"></div>
             <div id="marketList" class="grid-2"></div>
           </div>
 
           <!-- 6. 운명의 주사위 & 구제 지원금 -->
           <div id="panel-dice" class="tab-panel">
+            <div class="sub-box art-row"><img class="art-pic big" src="assets/ic_dice.webp" alt="" /><div><div class="sub-title">한 판 굴려 보시겠습니까?</div><div class="sub-desc" style="margin:4px 0 0;">건 골드가 2배, 3배, 5배로 돌아옵니다.</div></div></div>
             <div class="sub-box">
               <div class="sub-header">
                 <span class="sub-title">🎲 운명의 주사위 배수 도전</span>
@@ -1173,7 +1268,7 @@
   <!-- 오프라인 수익 정산 모달 -->
   <div id="offlineModal" class="modal-backdrop">
     <div class="modal-box" style="text-align:center;">
-      <div style="font-size:2rem; margin-bottom:6px;">🌙</div>
+      <img class="art-pic big" src="assets/ic_chest.webp" alt="" style="margin-bottom:8px;" />
       <h3 style="margin-bottom:6px;">오프라인 대장간 수익 정산</h3>
       <p id="offlineModalText" class="sub-desc" style="margin-bottom:14px;"></p>
       <button id="claimOfflineBtn" class="btn-action btn-primary" style="width:100%;" type="button">💰 정산 골드 수령하기</button>
@@ -1555,10 +1650,11 @@
     function renderSwordDisplay(lv) {
       const wrap = document.getElementById("swordWrapper");
       const info = SWORD_TIERS[lv];
-      if (state.useExternalSprite) {
-        wrap.innerHTML = `<img src="sprites/sword_${lv}.png" alt="+${lv} ${info.name}" onerror="this.parentElement.innerHTML = buildSwordSVG(${lv})" />`;
-      } else {
-        wrap.innerHTML = buildSwordSVG(lv);
+      // 같은 검이면 다시 그리지 않음 (깜빡임 방지)
+      if (wrap.dataset.lv !== String(lv)) {
+        wrap.dataset.lv = lv;
+        const glow = lv >= 4 ? `filter:drop-shadow(0 0 ${Math.min(16, 3 + lv * 0.7)}px ${info.color})` : "filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))";
+        wrap.innerHTML = `<img src="assets/sword_${lv}.webp" alt="+${lv} ${info.name}" style="${glow}" onerror="this.parentElement.innerHTML = buildSwordSVG(${lv})" />`;
       }
       const aura = document.getElementById("auraRing");
       if (lv >= 5) {
@@ -1864,17 +1960,18 @@
     function renderBossPanel() {
       const row = document.getElementById("bossSelectRow");
       row.innerHTML = BOSS_ROSTER.map((b, i) => `
-        <button class="icon-btn ${state.selectedBoss === i ? "active-toggle" : ""}" style="${state.selectedBoss === i ? "border-color:#ef4444; color:#fca5a5;" : ""}"
-          onclick="selectBoss(${i})" type="button">${b.name} (Lv.${(state.bossClears[i] || 0) + 1})</button>
+        <button class="${state.selectedBoss === i ? "on" : ""}" onclick="selectBoss(${i})" type="button">
+          <img src="assets/boss_${i}.webp" alt="" /><span>${b.name}<br/>Lv.${(state.bossClears[i] || 0) + 1}</span></button>
       `).join("");
 
       const arena = document.getElementById("bossArena");
       const spec = getBossSpec(state.selectedBoss);
       if (!bossFight.active) {
         arena.innerHTML = `
+          <div class="duel"><img src="assets/hero.webp" alt="" /><b>VS</b><img class="foe" src="assets/boss_${state.selectedBoss}.webp" alt="" /></div>
           <div class="sub-header">
             <div>
-              <div class="sub-title">👹 ${spec.name} Lv.${spec.lv} (권장 +${spec.recLv})</div>
+              <div class="sub-title">${spec.name} Lv.${spec.lv} (권장 +${spec.recLv})</div>
               <div class="sub-desc">HP ${spec.maxHp.toLocaleString()} · 공격력 ${spec.atk} · 보상 ${spec.gold.toLocaleString()}G + 🔥보스 핵 1개</div>
             </div>
             <button class="btn-action btn-primary" onclick="startBossFight()" type="button">⚔️ 실시간 토벌 시작</button>
@@ -1886,11 +1983,12 @@
       const bPct = Math.max(0, (bossFight.bossHp / bossFight.bossMaxHp) * 100);
       const pPct = Math.max(0, (bossFight.playerHp / bossFight.playerMaxHp) * 100);
       arena.innerHTML = `
+        <div class="duel"><img src="assets/hero.webp" alt="" /><b>VS</b><img class="foe ${bossFight.stunMs > 0 ? "stun" : ""}" src="assets/boss_${state.selectedBoss}.webp" alt="" /></div>
         <div style="font-size:0.82rem; font-weight:800; color:var(--gold); margin-bottom:6px;">
           ${bossFight.stunMs > 0 ? "💫 보스 기절 중! 자유롭게 공격하세요!" : bossFight.msg}
         </div>
         <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
-          <span>👹 ${spec.name}</span><span>${Math.max(0, bossFight.bossHp).toLocaleString()} / ${bossFight.bossMaxHp.toLocaleString()}</span>
+          <span>${spec.name}</span><span>${Math.max(0, bossFight.bossHp).toLocaleString()} / ${bossFight.bossMaxHp.toLocaleString()}</span>
         </div>
         <div class="bar-track" style="height:12px; margin-bottom:8px;">
           <div class="bar-fill" style="width:${bPct}%; background:#ef4444;"></div>
@@ -1988,8 +2086,9 @@
         else if (q.type === "boss") ok = state.stats.bossKills >= q.needKills;
         return `
           <div class="sub-box">
+            <div class="art-row"><img class="art-pic ${q.type === "sword" ? "sword" : ""}" src="assets/${q.type === "sword" ? "sword_" + q.targetLv : q.type === "ore" ? "ic_iron" : "boss_0"}.webp" alt="" /><div>
             <div class="sub-title">${q.title}</div>
-            <div class="sub-desc">보상: 💰 ${q.reward.toLocaleString()} G + 🔮 마력파편 1개</div>
+            <div class="sub-desc">보상: ${q.reward.toLocaleString()} G + 마력파편 1개</div></div></div>
             <button class="btn-action ${ok ? "btn-primary" : ""}" style="width:100%;" ${ok ? "" : "disabled"} onclick="completeQuest(${i})" type="button">
               ${ok ? "✅ 완료 및 보상 수령" : "조건 미달"}
             </button>
@@ -2195,10 +2294,10 @@
 
       const eBtn = document.getElementById("enhanceBtn");
       eBtn.disabled = isForging || sword.lv >= 20 || state.gold < cost;
-      eBtn.textContent = sword.lv >= 20 ? "👑 최고 등급 (+20) 달성" : `🔨 검 강화 시도 (${cost.toLocaleString()} G)`;
+      eBtn.textContent = sword.lv >= 20 ? "👑 최고 등급 (+20) 달성" : `검 강화 시도 (${cost.toLocaleString()} G)`;
 
       document.getElementById("huntBtn").textContent = `🗡️ 사냥 (+${Math.round(65 + getEffectiveAtk(sword) * 0.4)}G)`;
-      document.getElementById("sellBtn").textContent = `💰 판매 (+${info.sell.toLocaleString()}G)`;
+      document.getElementById("sellBtn").innerHTML = `<img class="ic" src="assets/ic_coin.webp" alt="" />판매 (+${info.sell.toLocaleString()}G)`;
 
       // 무기 보관함 5슬롯 렌더링
       document.getElementById("invSlots").innerHTML = state.inventory.map((item, idx) => {
@@ -2207,6 +2306,7 @@
         const t = SWORD_TIERS[item.lv];
         return `<div class="inv-slot ${active ? "active" : ""}" onclick="equipSlot(${idx})">
           <div style="color:${t.color}; font-weight:900;">+${item.lv}</div>
+          <img class="sw-thumb" src="assets/sword_${item.lv}.webp" alt="" />
           <div style="font-size:0.66rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.name}</div>
         </div>`;
       }).join("");
@@ -2222,10 +2322,10 @@
       // 인챈트 탭
       document.getElementById("currentEnchantBadge").textContent = `현재 속성: ${enchObj ? enchObj.name : "없음"}`;
       document.getElementById("enchantList").innerHTML = ENCHANTS.map(e => {
-        const costTxt = Object.entries(e.cost).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(" / ");
+        const costTxt = Object.entries(e.cost).filter(([, v]) => v > 0).map(([k, v]) => `<img class="ic" src="assets/ic_${k}.webp" alt="${k}" />${v}`).join(" ");
         return `<div class="sub-box">
-          <div class="sub-title">${e.name}</div>
-          <div class="sub-desc">${e.desc}<br/>필요: ${costTxt}</div>
+          <div class="art-row"><img class="art-pic" src="assets/ic_${e.id}.webp" alt="" /><div><div class="sub-title">${e.name.replace(/^\S+ /, "")}</div>
+          <div class="sub-desc">${e.desc}<br/>필요: ${costTxt}</div></div></div>
           <button class="btn-action" style="width:100%;" onclick="applyEnchant('${e.id}')" type="button">속성 부여</button>
         </div>`;
       }).join("");
@@ -2236,7 +2336,7 @@
         const own = state.mats[it.key] || 0;
         return `<div class="sub-box">
           <div class="sub-header">
-            <span class="sub-title">${it.label}</span>
+            <span class="sub-title"><img class="ic" src="assets/ic_${it.key}.webp" alt="" />${it.label.replace(/^\S+ /, "")}</span>
             <span style="font-size:0.75rem; font-weight:800;">${m.tag}</span>
           </div>
           <div class="sub-desc">시세: <b style="color:var(--gold);">${m.price}G</b> · 보유: <b>${own}개</b></div>
@@ -2254,8 +2354,9 @@
         const cnt = state.hires[r.id] || 0;
         const c = Math.round(r.baseCost * Math.pow(1.35, cnt));
         return `<div class="sub-box">
-          <div class="sub-header"><span class="sub-title">${r.name}</span><span style="color:var(--gold); font-weight:800;">${cnt}명</span></div>
-          <div class="sub-desc">${r.desc}</div>
+          <div class="art-row"><img class="art-pic big" src="assets/${r.id}.webp" alt="" /><div>
+          <div class="sub-header"><span class="sub-title">${r.name.replace(/^\S+ /, "")}</span><span style="color:var(--gold); font-weight:800;">${cnt}명</span></div>
+          <div class="sub-desc">${r.desc}</div></div></div>
           <button class="btn-action btn-primary" style="width:100%;" ${state.gold < c ? "disabled" : ""} onclick="hireWorker('${r.id}', ${c})" type="button">고용 (${c.toLocaleString()}G)</button>
         </div>`;
       }).join("");
@@ -2266,6 +2367,7 @@
         const has = state.codex.includes(t.lv);
         return `<div class="codex-item ${has ? "" : "locked"}">
           <div style="color:${t.color}; font-weight:900;">+${t.lv}</div>
+          <img class="sw-thumb" src="assets/sword_${t.lv}.webp" alt="" loading="lazy" />
           <div>${has ? t.name : "???"}</div>
         </div>`;
       }).join("");
